@@ -1,11 +1,12 @@
 export class ApiError extends Error {
-  constructor(status, code, message, fields = {}) {
+  constructor(status, code, message, fields = {}, extra = {}) {
     super(message); this.status = status; this.code = code; this.fields = fields;
+    if (extra.existente_id) this.existingId = extra.existente_id;
   }
 }
 
 export function normalizeError(status, body) {
-  if (body?.error) return new ApiError(status, body.error.code, body.error.message || 'No se pudo completar la operación.', body.error.fields || {});
+  if (body?.error) return new ApiError(status, body.error.code, body.error.message || 'No se pudo completar la operación.', body.error.fields || {}, body.error);
   if (Array.isArray(body?.detail)) {
     const fields = {};
     for (const item of body.detail) fields[item.loc?.at(-1)] = 'Revisa este valor.';
@@ -52,5 +53,15 @@ export function createApi(fetcher = fetch) {
     user: id => request(`/usuarios/${id}`),
     createUser: data => write('/usuarios', 'POST', data),
     updateUser: (id, data) => write(`/usuarios/${id}`, 'PATCH', data),
+    // Sprint 2: propuesta en docs/contrato-api-sprint2.md
+    history: (id, params) => request(`/animales/${id}/historial?${query(params)}`),
+    audit: params => request(`/auditoria?${query(params)}`),
+    registerExit: (id, data) => write(`/animales/${id}/salidas`, 'POST', data),
+    milkings: params => request(`/ordenos?${query(params)}`),
+    milking: id => request(`/ordenos/${id}`),
+    createMilking: data => write('/ordenos', 'POST', data),
+    correctMilking: (id, data) => write(`/ordenos/${id}`, 'PATCH', data),
+    voidMilking: (id, data) => write(`/ordenos/${id}/anulacion`, 'POST', data),
+    restoreMilking: (id, data) => write(`/ordenos/${id}/reactivacion`, 'POST', data),
   };
 }
