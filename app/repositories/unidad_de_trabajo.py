@@ -5,6 +5,8 @@ from app.repositories.animales import RepositorioAnimalesSQL
 from app.repositories.auditoria import RepositorioAuditoriaSQL
 from app.repositories.estados import RepositorioEstadosSQL
 from app.repositories.ordenos import RepositorioOrdenosSQL
+from app.repositories.produccion import RepositorioProduccionSQL
+from app.repositories.salidas import RepositorioSalidasSQL
 from app.repositories.sesiones import RepositorioSesionesSQL
 from app.repositories.traduccion_errores import traducir_errores
 from app.repositories.usuarios import RepositorioUsuariosSQL
@@ -21,6 +23,8 @@ class UnidadDeTrabajoSQL(UnidadDeTrabajo):
         self.animales = RepositorioAnimalesSQL(db)
         self.estados = RepositorioEstadosSQL(db)
         self.ordenos = RepositorioOrdenosSQL(db)
+        self.salidas = RepositorioSalidasSQL(db)
+        self.produccion = RepositorioProduccionSQL(db)
         self.auditoria = RepositorioAuditoriaSQL(db)
 
     @traducir_errores

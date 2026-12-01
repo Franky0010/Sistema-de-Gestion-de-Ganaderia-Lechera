@@ -14,7 +14,7 @@ Contrato general:
 from datetime import date, datetime
 from typing import Protocol, Sequence
 
-from app.models import Animal, Auditoria, EstadoAnimal, Ordeno, Sesion, Usuario
+from app.models import Animal, Auditoria, EstadoAnimal, Ordeno, ProduccionDiaria, SalidaAnimal, Sesion, Usuario
 
 
 class RepositorioUsuarios(Protocol):
@@ -108,6 +108,39 @@ class RepositorioOrdenos(Protocol):
         """True si hay ordeños no anulados con fecha >= desde (y < hasta, si se indica)."""
         ...
 
+    def obtener(self, ordeno_id: int) -> Ordeno | None:
+        """Ordeño por id (anulado o no), o None si no existe."""
+        ...
+
+    def incrementar_version(self, ordeno_id: int, version_esperada: int) -> bool:
+        """Compara y actualiza la versión en una sola operación atómica (concurrencia optimista).
+
+        Devuelve True si la versión coincidía y se incrementó; False si alguien más ya la había
+        cambiado."""
+        ...
+
+
+class RepositorioSalidas(Protocol):
+    def agregar(self, salida: SalidaAnimal) -> None:
+        """Registra la salida del hato de un animal (solo inserción)."""
+        ...
+
+    def de_animal(self, animal_id: int) -> SalidaAnimal | None:
+        """Salida registrada del animal, o None si sigue en el hato."""
+        ...
+
+
+class RepositorioProduccion(Protocol):
+    def recalcular(self, animal_id: int, fecha: date) -> ProduccionDiaria | None:
+        """Recalcula el total del día a partir de los ordeños VIGENTES, dentro de la transacción
+        en curso. Crea, actualiza o elimina la fila según corresponda; devuelve la fila
+        resultante, o None si ya no quedan ordeños vigentes ese día. No confirma nada."""
+        ...
+
+    def del_dia(self, animal_id: int, fecha: date) -> ProduccionDiaria | None:
+        """Total registrado del día, o None."""
+        ...
+
 
 class RepositorioAuditoria(Protocol):
     def agregar(self, registro: Auditoria) -> None:
@@ -131,6 +164,8 @@ class UnidadDeTrabajo(Protocol):
     animales: RepositorioAnimales
     estados: RepositorioEstados
     ordenos: RepositorioOrdenos
+    salidas: RepositorioSalidas
+    produccion: RepositorioProduccion
     auditoria: RepositorioAuditoria
 
     def flush(self) -> None:

@@ -32,6 +32,8 @@ def crear_ordeno(
         raise HTTPException(404, str(e))
     except service.DuplicadoError as e:
         raise HTTPException(409, str(e))
+    except service.AnimalNoProductivo as e:
+        raise HTTPException(409, str(e))
     except service.BloqueoTransitorio as e:
         raise HTTPException(503, str(e))
 

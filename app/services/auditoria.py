@@ -15,7 +15,8 @@ from app.services.puertos import RepositorioAuditoria
 
 
 # RNF07: motivo obligatorio en correcciones, anulaciones, reactivaciones y cambios de estado.
-ACCIONES_CON_MOTIVO = {"corregir", "anular", "reactivar", "desactivar", "cambiar_estado"}
+# La salida del hato (S2) también lo exige: es un cambio de estado definitivo.
+ACCIONES_CON_MOTIVO = {"corregir", "anular", "reactivar", "desactivar", "cambiar_estado", "registrar_salida"}
 CAMPOS_PROHIBIDOS = {"password", "clave", "hash_clave", "hash_token", "token", "csrf_token"}
 MAX_MOTIVO = 500
 
@@ -41,8 +42,10 @@ def _sin_secretos(datos: Optional[dict]) -> Optional[dict]:
 def registrar(
     repo: RepositorioAuditoria, *, entidad: str, entidad_id: int, accion: str,
     actor: Usuario | None, antes: dict | None = None, despues: dict | None = None,
-    motivo: str | None = None,
+    motivo: str | None = None, usuario_texto: str | None = None,
 ) -> None:
+    """`actor` es la cuenta autenticada. `usuario_texto` solo existe para las rutas antiguas del
+    PoC (encabezado X-Usuario, sin cuenta): se usa únicamente cuando no hay actor."""
     if accion in ACCIONES_CON_MOTIVO and not (motivo or "").strip():
         raise ValueError(f"La acción '{accion}' exige motivo.")
     antes, despues = _sin_secretos(antes), _sin_secretos(despues)
@@ -51,7 +54,7 @@ def registrar(
             entidad=entidad,
             entidad_id=entidad_id,
             accion=accion,
-            usuario=actor.email if actor else "sistema",
+            usuario=actor.email if actor else ((usuario_texto or "").strip() or "sistema"),
             usuario_id=actor.id if actor else None,
             antes=json.dumps(antes, ensure_ascii=False) if antes is not None else None,
             despues=json.dumps(despues, ensure_ascii=False) if despues is not None else None,
