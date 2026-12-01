@@ -26,9 +26,13 @@ npm run dev
 
 El cliente usa `/api/v1` y Vite redirige `/api` a `http://127.0.0.1:8000`. Sesión y usuarios están implementados e integrados según el [contrato](../docs/contrato-api-sprint1.md). También están disponibles el listado, registro y cambios de estado de animales. La desactivación de usuarios solicita un motivo conforme al contrato. Para crear el administrador y configurar el origen permitido, seguir las [instrucciones del README principal](../README.md#instalación-y-ejecución). El cliente conserva los errores de la API para que puedan corregirse.
 
-### Sprint 2: rutas pendientes en el backend
+### Sprint 2 con el backend real
 
-El cliente ya llama las rutas de la [propuesta de contrato del Sprint 2](../docs/contrato-api-sprint2.md): `GET/POST /ordenos`, `GET/PATCH /ordenos/{id}`, `POST /ordenos/{id}/anulacion`, `POST /ordenos/{id}/reactivacion`, `POST /animales/{id}/salidas` y `GET /animales/{id}/historial`. Mientras no existan, `npm run dev` mostrará «No se encontró el recurso» en esas pantallas; usar `npm run demo`. Los litros viajan como texto (`"12.50"`), nunca como número de coma flotante.
+El cliente usa las rutas de la rama `feature/s2-ht-02-ordenos`, descritas en el [contrato del Sprint 2](../docs/contrato-api-sprint2.md). `src/adaptador.js` traduce sus respuestas a la forma que usan las vistas y la demo: litros numéricos a texto con dos decimales, el correo del responsable, `animal_id` al arete y el nombre, y los eventos del historial a títulos legibles. El cliente envía los litros como texto (`"12.50"`).
+
+Falta `GET /ordenos` con totales (#52). Hasta entonces, en `npm run dev` la pantalla Ordeños avisa que el listado no está disponible y remite a la ficha de cada animal; «Pendientes del turno» muestra el mismo aviso. Tras registrar o corregir un ordeño se abre la ficha del animal, donde están sus totales, el historial y el enlace «Corregir o anular» (administrador).
+
+Para probar contra la API real: `INTEGRACION_URL=http://127.0.0.1:5173/ui/ INTEGRACION_EMAIL=... INTEGRACION_PASSWORD=... npx playwright test integracion`.
 
 ### Reparto para integrar (Sprint 1)
 
@@ -46,7 +50,7 @@ Los permisos en el navegador solo controlan la experiencia. La protección real,
 | `#/animales` | Lista, búsqueda, filtro de estado y paginación |
 | `#/animales/nuevo` | Registro, nacimiento o edad estimada en meses |
 | `#/animales/{id}/estado` | Fecha, motivo, estado y control de versión |
-| `#/animales/{id}` | Ficha: datos, totales de 30 días, historial filtrable y auditoría (administrador) |
+| `#/animales/{id}` | Ficha: datos, totales vigentes, historial filtrable con «Corregir o anular» y auditoría (administrador) |
 | `#/animales/{id}/salida` | Salida del hato: tipo, fecha efectiva, motivo y confirmación (administrador) |
 | `#/ordenos` | Ordeños por fecha, animal y turno; totales sin anulados; anular y reactivar (administrador) |
 | `#/ordenos/nuevo` | Registro con disponible en vivo, pendientes del turno y «Guardar y registrar otro» (operario y administrador) |
@@ -92,4 +96,4 @@ HTTPS, cookies seguras, protección CSRF, cabeceras de seguridad y almacenamient
 
 ## Límites del avance
 
-Las subtareas #26, #28, #32 y #34 tienen comprobaciones con la API real. Las del Sprint 2 (#45, #47, #49, #51, #53 y #55) solo se han probado con la demo y respuestas interceptadas; no deben cerrarse hasta integrarlas con el backend (#46, #48, #50, #52, #54, #56). El informe de [Sprint Review 1](../docs/sprint-review-1.md) detalla límites, revisión pendiente y diferencias entre el estado del tablero y el cierre completo de las historias.
+Las subtareas #26, #28, #32 y #34 tienen comprobaciones con la API real. Las del Sprint 2 #45, #47, #49, #53 y #55 se comprobaron contra el backend real de `feature/s2-ht-02-ordenos`. #51 queda abierta hasta que exista `GET /ordenos` con totales (#52). El informe de [Sprint Review 1](../docs/sprint-review-1.md) detalla límites, revisión pendiente y diferencias entre el estado del tablero y el cierre completo de las historias.

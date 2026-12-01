@@ -2,7 +2,7 @@ import './styles.css';
 import { createApi } from './api.js';
 import { canManage, canRecordMilking, escapeHtml as e, validate, today, addDays, parseLiters, litersLabel, litersText, dateLabel } from './domain.js';
 import { shell, loginView, listView, animalForm, userForm, stateForm, heading, field } from './views.js';
-import { milkingList, milkingForm, pendingList, correctionForm, voidedNotice, animalLabel } from './views-ordenos.js';
+import { milkingList, milkingForm, pendingList, correctionForm, voidedNotice, milkingsUnavailable, animalLabel } from './views-ordenos.js';
 import { animalProfile, historyBlock, historyItems, auditTable, exitForm } from './views-ficha.js';
 
 const demo = __DEMO__;
@@ -239,22 +239,21 @@ async function renderMilkingForm(main, query, owner) {
       form.elements.animal_id.value=''; form.elements.litros_producidos.value=''; form.elements.litros_descartados.value='0'; form.elements.observaciones.value='';
       form.dispatchEvent(new Event('input')); await refreshPending();
       const pick=document.querySelector('#pending .pending-pick'); (pick || form.elements.animal_id).focus();
-    } else go(`ordenos?${new URLSearchParams({desde:result.fecha,hasta:result.fecha})}`);
+    } else go(`animales/${result.animal.id}`);
   });
 }
 
 async function renderProfile(main, animalId, owner) {
-  const range={desde:addDays(today(),-29),hasta:today()};
-  const [animal,summary]=await Promise.all([api.animal(animalId),api.milkings({animal_id:animalId,...range,page:1,page_size:1})]);
+  const [animal,profile]=await Promise.all([api.animal(animalId),api.profile(animalId)]);
   if(owner!==revision) return;
-  main.innerHTML=animalProfile(animal,user,summary.totales,range);
+  main.innerHTML=animalProfile({...animal,tipo_salida:animal.tipo_salida ?? profile.salida?.tipo ?? null},user,profile);
   const list=document.querySelector('#history-list');
   let filter='';
   const load=async(page=1)=>{
     const data=await api.history(animalId,{tipo:filter,page,page_size:20});
     if(owner!==revision) return;
-    if(page===1) list.innerHTML=historyBlock(data);
-    else { document.querySelector('#timeline').insertAdjacentHTML('beforeend',historyItems(data,true)); document.querySelector('#history-more')?.remove(); if(data.page*data.page_size<data.total) list.insertAdjacentHTML('beforeend',`<button class="btn btn-quiet load-more" id="history-more" data-next="${data.page+1}">Ver eventos anteriores</button>`); }
+    if(page===1) list.innerHTML=historyBlock(data,canManage(user));
+    else { document.querySelector('#timeline').insertAdjacentHTML('beforeend',historyItems(data,true,canManage(user))); document.querySelector('#history-more')?.remove(); if(data.page*data.page_size<data.total) list.insertAdjacentHTML('beforeend',`<button class="btn btn-quiet load-more" id="history-more" data-next="${data.page+1}">Ver eventos anteriores</button>`); }
     const more=document.querySelector('#history-more');
     if(more) more.onclick=()=>{ more.disabled=true; load(Number(more.dataset.next)).catch(fail); };
   };
@@ -315,7 +314,16 @@ async function render() {
       const has=key=>q.has(key);
       const params={animal_id:q.get('animal_id')||'',desde:has('desde')?q.get('desde'):addDays(today(),-6),hasta:has('hasta')?q.get('hasta'):today(),turno:q.get('turno')||'',incluir_anulados:q.get('incluir_anulados')==='true',page:Math.max(1,Number.parseInt(q.get('page'),10)||1),page_size:20};
       if(params.desde && params.hasta && params.desde>params.hasta) [params.desde,params.hasta]=[params.hasta,params.desde];
-      const [data,animals]=await Promise.all([api.milkings(params),api.animals({page:1,page_size:100})]);
+      let data;
+      try { data=await api.milkings(params); }
+      catch(error) {
+        if(error.code!=='NO_DISPONIBLE') throw error;
+        if(owner!==revision) return;
+        main.innerHTML=milkingsUnavailable(error.message,user);
+        document.title='Ordeños · Ganadería lechera'; main.querySelector('h1')?.focus({preventScroll:true});
+        return;
+      }
+      const animals=await api.animals({page:1,page_size:100});
       if(owner!==revision) return;
       main.innerHTML=milkingList(data,params,animals.items,user);
       const navigate = values => go(`ordenos?${new URLSearchParams(Object.entries(values).filter(([,v])=>v!==false))}`);
@@ -335,9 +343,9 @@ async function render() {
         const form=document.querySelector('#correction-form');
         bindAvailability(form);
         bindForm('correction-form','correction',f=>({...milkingValues(f),motivo:text(f,'motivo'),version:m.version}),values=>api.correctMilking(m.id,asPayload(values)),result=>{
-          notify(`Corrección guardada: ${litersLabel(result.litros_disponibles)} disponibles.`); go(`ordenos?${new URLSearchParams({animal_id:result.animal.id,desde:result.fecha,hasta:result.fecha,incluir_anulados:'true'})}`);
+          notify(`Corrección guardada: ${litersLabel(result.litros_disponibles)} disponibles.`); go(`animales/${result.animal.id}`);
         });
-        bindMilkingActions(()=>go('ordenos'));
+        bindMilkingActions(()=>go(`animales/${m.animal.id}`));
       }
     } else if(/^animales\/\d+$/.test(route)) {
       await renderProfile(main,Number(route.split('/')[1]),owner);

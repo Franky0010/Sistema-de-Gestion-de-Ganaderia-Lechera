@@ -98,7 +98,7 @@ test('móvil: sin desbordamiento y búsqueda vacía recuperable',async({page})=>
   await login(page);
   await page.screenshot({path:`${captures}/mobile.png`,fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
-  await page.getByLabel('Buscar por arete o nombre').fill('no-existe');
+  await page.getByLabel('Buscar por arete').fill('no-existe');
   await page.getByRole('button',{name:'Buscar',exact:true}).click();
   await expect(page.getByRole('heading',{name:'No encontramos coincidencias'})).toBeVisible();
   await page.getByRole('link',{name:'Limpiar filtros'}).click();
@@ -218,7 +218,7 @@ test('ordeños: corregir y anular exigen motivo y actualizan totales',async({pag
   await page.getByLabel('Motivo de la corrección',{exact:false}).fill('Se leyó mal el medidor.');
   await page.screenshot({path:`${captures}/correccion.png`,fullPage:true});
   await page.getByRole('button',{name:'Guardar corrección',exact:true}).click();
-  await expect(page.getByRole('row').filter({hasText:'V-004'})).toContainText('Corregido');
+  await expect(page.locator('.timeline')).toContainText('Ordeño corregido');
   await page.getByRole('link',{name:'Ordeños',exact:true}).click();
   expect(await total()).not.toBe(before);
   const corrected=await total();

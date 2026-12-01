@@ -103,3 +103,19 @@ test('demo: duplicado con id existente, estado incompatible, totales sin anulado
   const history=await api.history(1,{tipo:'anulacion'});
   assert.equal(history.items[0].motivo,'Error de digitación');
 });
+
+// Adaptador al backend real (rama feature/s2-ht-02-ordenos)
+import { milkingOut, eventOut, profileOut, mergeEvents } from '../src/adaptador.js';
+test('adaptador: ordeño, ficha e historial del backend a la forma de las vistas',()=>{
+  const m=milkingOut({id:5,animal_id:3,fecha:'2026-11-30',turno:'mañana',litros_producidos:12.5,litros_descartados:0.5,litros_disponibles:12,observaciones:null,anulado:false,version:2,responsable:'ana@finca.co'},{id:3,arete:'V-003',nombre:'Lucero'});
+  assert.equal(m.litros_producidos,'12.50'); assert.equal(m.litros_disponibles,'12.00');
+  assert.equal(m.animal.arete,'V-003'); assert.equal(m.creado_por.nombre,'ana@finca.co');
+  const p=profileOut({salida:{tipo:'venta'},resumen_productivo:{ordenos_vigentes:2,litros_producidos:20.1,litros_descartados:0,litros_disponibles:20.1,primer_ordeno:'2026-11-01',ultimo_ordeno:'2026-11-02'}});
+  assert.deepEqual(p.totales,{registros_vigentes:2,litros_producidos:'20.10',litros_descartados:'0.00',litros_disponibles:'20.10'});
+  assert.equal(p.salida.tipo,'venta');
+  const ev=eventOut({tipo:'correccion',momento:'2026-12-01T15:00:00Z',fecha:'2026-11-30',entidad:'ordeno',entidad_id:5,responsable:'ana@finca.co',motivo:'Error',detalle:{turno:'tarde',antes:{litros_producidos:12.5,litros_descartados:0},despues:{litros_producidos:13.4,litros_descartados:0}}});
+  assert.equal(ev.titulo,'Ordeño corregido · Tarde'); assert.match(ev.detalle,/12,50\sL → 13,40\sL/); assert.equal(ev.ordeno_id,5);
+  assert.equal(eventOut({tipo:'salida',momento:'x',fecha:'2026-11-01',entidad:'salida',entidad_id:1,detalle:{tipo:'traslado'}}).titulo,'Salida del hato · Traslado');
+  const merged=mergeEvents([[{momento:'2026-01-01T00:00:00Z'}],[{momento:'2026-02-01T00:00:00Z'}]],1,20);
+  assert.equal(merged.items[0].momento,'2026-02-01T00:00:00Z'); assert.equal(merged.total,2);
+});

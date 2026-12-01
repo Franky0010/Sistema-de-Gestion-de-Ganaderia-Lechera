@@ -173,6 +173,12 @@ export function createDemoApi() {
       return { ...page(visible.map(publicMilking), params), totales: totals(rows) };
     },
     milking(id) { ensure(); return publicMilking(find(milkings, id)); },
+    profile(id) {
+      ensure(); const animal = find(animals, id);
+      const own = milkings.filter(m => m.animal_id === animal.id); const live = own.filter(m => !m.anulado).map(m => m.fecha).sort();
+      const exit = animal.history.find(h => h.estado === 'fuera_del_hato');
+      return { totales: totals(own), desde: live[0] || null, hasta: live.at(-1) || null, salida: exit ? { tipo: exit.tipo_salida, fecha: exit.fecha_desde, motivo: exit.motivo, observaciones: exit.observaciones } : null };
+    },
     createMilking(data) {
       ensure('administrador', 'operario'); check('milking', data);
       const animal = find(animals, data.animal_id);

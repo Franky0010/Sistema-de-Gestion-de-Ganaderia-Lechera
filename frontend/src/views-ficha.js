@@ -12,7 +12,8 @@ function ageLabel(animal) {
   return 'Sin dato';
 }
 
-export function animalProfile(animal, user, summary, range) {
+export function animalProfile(animal, user, profile) {
+  const summary = profile.totales;
   const out = animal.estado_actual === 'fuera_del_hato';
   const actions = [
     !out && animal.estado_actual === 'en_produccion' && canRecordMilking(user) ? `<a class="btn btn-primary" href="#/ordenos/nuevo?animal=${animal.id}">${icon('drop')}Registrar ordeño</a>` : '',
@@ -21,28 +22,37 @@ export function animalProfile(animal, user, summary, range) {
   ].join('');
   const title = `${animal.arete}${animal.nombre ? ` · ${animal.nombre}` : ''}`;
   const exitNote = out ? `<div class="status-note" role="note"><strong>Fuera del hato desde el ${dateLabel(animal.estado_desde)}${animal.tipo_salida ? ` · ${e(exitTypes[animal.tipo_salida] || animal.tipo_salida)}` : ''}.</strong> El historial se conserva y sigue disponible para consulta.</div>` : '';
-  const production = summary.registros_vigentes || animal.estado_actual === 'en_produccion'
-    ? totalsStrip(summary, `Últimos 30 días, del ${dateLabel(range.desde)} al ${dateLabel(range.hasta)}. Los anulados no suman. <a href="#/ordenos?animal_id=${animal.id}&desde=${range.desde}&hasta=${range.hasta}">Ver ordeños</a>`)
-    : `<p class="hint profile-quiet">Sin ordeños vigentes en los últimos 30 días.</p>`;
-  return `${back('animales', 'Volver a animales')}${heading(title, `${animal.raza} · ${animal.procedencia}`, actions ? `<div class="heading-actions">${actions}</div>` : '')}${exitNote}<div class="profile-layout"><div class="profile-main">${production}<section class="history" aria-labelledby="history-title"><div class="history-head"><h2 id="history-title">${icon('history')}Historial</h2><div class="chips" role="group" aria-label="Filtrar historial">${Object.entries(historyFilters).map(([value, label]) => `<button type="button" class="chip" data-history="${value}" aria-pressed="${value === '' ? 'true' : 'false'}">${label}</button>`).join('')}</div></div><div id="history-list" aria-live="polite"><div class="empty" role="status">Cargando historial…</div></div></section>${canManage(user) ? `<details class="audit" id="audit"><summary>Auditoría administrativa<small>Registro técnico de cada cambio. Solo visible para el administrador.</small></summary><div id="audit-list"><div class="empty" role="status">Cargando auditoría…</div></div></details>` : ''}</div><aside class="profile-facts" aria-label="Datos del animal"><h2>Datos del animal</h2><dl><dt>Estado vigente</dt><dd>${badge(animal.estado_actual, states[animal.estado_actual] || animal.estado_actual)}<span class="subtle">Desde el ${dateLabel(animal.estado_desde)}</span></dd><dt>Arete</dt><dd>${e(animal.arete)}</dd><dt>Nombre</dt><dd>${e(animal.nombre || 'Sin nombre')}</dd><dt>Raza</dt><dd>${e(animal.raza)}</dd><dt>Procedencia</dt><dd>${e(animal.procedencia)}</dd><dt>Ingreso al hato</dt><dd>${dateLabel(animal.fecha_ingreso)}</dd><dt>Edad</dt><dd>${e(ageLabel(animal))}</dd></dl></aside></div>`;
+  const period = profile.desde ? (profile.desde === profile.hasta ? `del ${dateLabel(profile.desde)}` : `del ${dateLabel(profile.desde)} al ${dateLabel(profile.hasta)}`) : '';
+  const production = summary.registros_vigentes
+    ? totalsStrip(summary, `Todos los ordeños vigentes del animal${period ? `, ${period}` : ''}. Los anulados no suman.`)
+    : `<p class="hint profile-quiet">Este animal no tiene ordeños vigentes registrados.</p>`;
+  return `${back('animales', 'Volver a animales')}${heading(title, `${animal.raza} · ${animal.procedencia}`, actions ? `<div class="heading-actions">${actions}</div>` : '')}${exitNote}<div class="profile-layout"><div class="profile-main">${production}<section class="history" aria-labelledby="history-title"><div class="history-head"><h2 id="history-title">${icon('history')}Historial</h2><div class="chips" role="group" aria-label="Filtrar historial">${Object.entries(historyFilters).map(([value, label]) => `<button type="button" class="chip" data-history="${value}" aria-pressed="${value === '' ? 'true' : 'false'}">${label}</button>`).join('')}</div></div><div id="history-list" aria-live="polite"><div class="empty" role="status">Cargando historial…</div></div></section>${canManage(user) ? `<details class="audit" id="audit"><summary>Auditoría administrativa<small>Registro técnico de cada cambio. Solo visible para el administrador.</small></summary><div id="audit-list"><div class="empty" role="status">Cargando auditoría…</div></div></details>` : ''}</div><aside class="profile-facts" aria-label="Datos del animal"><h2>Datos del animal</h2><dl><div><dt>Estado vigente</dt><dd>${badge(animal.estado_actual, states[animal.estado_actual] || animal.estado_actual)}<span class="subtle">Desde el ${dateLabel(animal.estado_desde)}</span></dd></div><div><dt>Arete</dt><dd>${e(animal.arete)}</dd></div><div><dt>Nombre</dt><dd>${e(animal.nombre || 'Sin nombre')}</dd></div><div><dt>Raza</dt><dd>${e(animal.raza)}</dd></div><div><dt>Procedencia</dt><dd>${e(animal.procedencia)}</dd></div><div><dt>Ingreso al hato</dt><dd>${dateLabel(animal.fecha_ingreso)}</dd></div><div><dt>Edad</dt><dd>${e(ageLabel(animal))}</dd></div></dl></aside></div>`;
 }
 
-export function historyItems(data, append = false) {
+export function historyItems(data, append = false, admin = false) {
   if (!data.items.length && !append) return '<div class="empty"><h2>Sin eventos</h2><p>No hay registros de este tipo para el animal.</p></div>';
-  const items = data.items.map(ev => `<li class="event ${e(ev.tipo)}"><span class="event-date">${dateLabel(ev.fecha)}</span><span class="event-mark" aria-hidden="true"></span><div class="event-body"><p class="event-title"><span class="sr-only">${e(eventLabels[ev.tipo] || ev.tipo)}: </span>${e(ev.titulo)}</p>${ev.detalle ? `<p class="event-detail">${e(ev.detalle)}</p>` : ''}${ev.motivo ? `<p class="event-reason">Motivo: ${e(ev.motivo)}</p>` : ''}<p class="event-meta">${e(ev.responsable?.nombre || 'Sistema')} · ${e(timeLabel(ev.instante))}</p></div></li>`).join('');
+  const items = data.items.map(ev => `<li class="event ${e(ev.tipo)}"><span class="event-date">${dateLabel(ev.fecha)}</span><span class="event-mark" aria-hidden="true"></span><div class="event-body"><p class="event-title"><span class="sr-only">${e(eventLabels[ev.tipo] || ev.tipo)}: </span>${e(ev.titulo)}</p>${ev.detalle ? `<p class="event-detail">${e(ev.detalle)}</p>` : ''}${ev.motivo ? `<p class="event-reason">Motivo: ${e(ev.motivo)}</p>` : ''}<p class="event-meta">${e(ev.responsable?.nombre || 'Sistema')} · ${e(timeLabel(ev.instante))}${admin && ev.tipo === 'ordeno' && ev.ordeno_id ? ` · <a href="#/ordenos/${ev.ordeno_id}/corregir">Corregir o anular</a>` : ''}</p></div></li>`).join('');
   return items;
 }
 
-export function historyBlock(data) {
+export function historyBlock(data, admin = false) {
   const more = data.page * data.page_size < data.total;
-  return `${data.items.length ? `<ol class="timeline" id="timeline">${historyItems(data)}</ol>` : historyItems(data)}${more ? `<button class="btn btn-quiet load-more" id="history-more" data-next="${data.page + 1}">Ver eventos anteriores</button>` : ''}`;
+  return `${data.items.length ? `<ol class="timeline" id="timeline">${historyItems(data, false, admin)}</ol>` : historyItems(data)}${more ? `<button class="btn btn-quiet load-more" id="history-more" data-next="${data.page + 1}">Ver eventos anteriores</button>` : ''}`;
 }
 
 const auditActions = { crear: 'Creación', cambiar_estado: 'Cambio de estado', registrar_salida: 'Salida del hato', corregir: 'Corrección', anular: 'Anulación', reactivar: 'Reactivación' };
+const auditEntities = { animal: 'animal', ordeno: 'ordeño', salida: 'salida', estado_animal: 'estado' };
 const changeText = value => value ? Object.entries(value).map(([k, v]) => `${k}: ${v}`).join(', ') : '—';
+// Con antes y después solo se muestran los campos que cambiaron.
+function auditChange(antes, despues) {
+  if (!antes || !despues) return `<code>${e(changeText(antes || despues))}</code>`;
+  const keys = [...new Set([...Object.keys(antes), ...Object.keys(despues)])].filter(k => JSON.stringify(antes[k]) !== JSON.stringify(despues[k]));
+  if (!keys.length) return '<span class="hint">Sin cambios de valores</span>';
+  return keys.map(k => `<code>${e(k)}: ${e(antes[k] ?? '—')} → ${e(despues[k] ?? '—')}</code>`).join('<br>');
+}
 export function auditTable(data) {
   if (!data.items.length) return '<p class="hint">Sin registros de auditoría para este animal.</p>';
-  return `<div class="table-wrap"><table class="audit-table"><thead><tr><th scope="col">Momento</th><th scope="col">Acción</th><th scope="col">Usuario</th><th scope="col">Antes → después</th><th scope="col">Motivo</th></tr></thead><tbody>${data.items.map(a => `<tr><td>${e(timeLabel(a.momento))}</td><td data-label="Acción">${e(auditActions[a.accion] || a.accion)}</td><td data-label="Usuario">${e(a.usuario || '')}</td><td data-label="Cambio"><code>${e(changeText(a.antes))}</code> → <code>${e(changeText(a.despues))}</code></td><td data-label="Motivo">${e(a.motivo || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-wrap"><table class="audit-table"><thead><tr><th scope="col">Momento</th><th scope="col">Acción</th><th scope="col">Usuario</th><th scope="col">Cambio</th><th scope="col">Motivo</th></tr></thead><tbody>${data.items.map(a => `<tr><td>${e(timeLabel(a.momento))}</td><td data-label="Acción">${e(auditActions[a.accion] || a.accion)}${a.entidad && a.entidad !== 'animal' ? `<span class="subtle">${e(auditEntities[a.entidad] || a.entidad)} #${e(a.entidad_id)}</span>` : ''}</td><td data-label="Usuario">${e(a.usuario || '')}</td><td data-label="Cambio">${auditChange(a.antes, a.despues)}</td><td data-label="Motivo">${e(a.motivo || '—')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 export function exitForm(animal) {
