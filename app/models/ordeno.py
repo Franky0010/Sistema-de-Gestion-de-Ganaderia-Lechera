@@ -19,6 +19,9 @@ class Ordeno(Base):
         CheckConstraint(
             "centilitros_descartados <= centilitros_producidos", name="ck_descarte_le_produccion"
         ),
+        # HT-02 (Sprint 2): versión positiva (control de concurrencia) y autoría no vacía.
+        CheckConstraint("version >= 1", name="ck_ordeno_version_positiva"),
+        CheckConstraint("length(trim(creado_por)) > 0", name="ck_ordeno_autor"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -32,4 +35,7 @@ class Ordeno(Base):
     anulado: Mapped[bool] = mapped_column(default=False, nullable=False)
     version: Mapped[int] = mapped_column(default=1, nullable=False)
     creado_por: Mapped[str] = mapped_column(String(100), nullable=False)
+    # HT-02: clave foránea al usuario autenticado. Admite NULL solo para los ordeños que el PoC
+    # registró con el encabezado X-Usuario (texto libre, sin cuenta asociada).
+    creado_por_id: Mapped[Optional[int]] = mapped_column(ForeignKey("usuario.id"))
     creado_en: Mapped[datetime] = mapped_column(DateTime, default=_ahora_utc, nullable=False)

@@ -51,8 +51,15 @@ def crear_animal(uow: UnidadDeTrabajo, actor: Usuario, campos: dict) -> Animal:
     return animal
 
 
-def cambiar_estado(uow: UnidadDeTrabajo, actor: Usuario, animal_id: int, *, estado: str, fecha_desde: date,
-                   motivo: str | None, version: int) -> tuple[EstadoAnimal, Animal]:
+def validar_cambio_estado(uow: UnidadDeTrabajo, animal_id: int, *, estado: str, fecha_desde: date,
+                          motivo: str | None, version: int):
+    """Todas las reglas de un cambio de estado, SIN escribir nada. Devuelve (animal, motivo
+    normalizado, estado vigente en esa fecha).
+
+    La usan cambiar_estado() y registrar_salida() (S2-HT-02): la salida del hato ES un cambio a
+    `fuera_del_hato`, así que comparte exactamente las mismas validaciones (animal ya retirado,
+    fecha futura o anterior al ingreso, un cambio por día, salida como último cambio y
+    ordeños vigentes en el período)."""
     animal = obtener_animal(uow.animales, animal_id)
     errores = {}
     if estado not in ESTADOS_ANIMAL:
@@ -88,19 +95,34 @@ def cambiar_estado(uow: UnidadDeTrabajo, actor: Usuario, animal_id: int, *, esta
             raise ErrorApi(409, "ESTADO_INCOMPATIBLE",
                            "Hay ordeños vigentes en ese período; el animal no puede quedar en ese estado.",
                            {"estado": "Anula o corrige los ordeños antes de cambiar el estado."})
+    return animal, motivo, vigente
 
+
+def escribir_cambio_estado(uow: UnidadDeTrabajo, actor: Usuario, animal: Animal, vigente, *, estado: str,
+                           fecha_desde: date, motivo: str, version: int) -> EstadoAnimal:
+    """Escribe versión + estado + auditoría del animal. NO confirma: quien llama decide el commit,
+    para poder sumar otros efectos (la salida) en la misma transacción."""
     antes = {"estado": vigente.estado if vigente else None, "version": animal.version}
     despues = {"estado": estado, "fecha_desde": fecha_desde.isoformat(), "version": animal.version + 1}
+    # Compara y actualiza la versión en una sola operación: si otro la cambió antes, no toca ninguna fila.
+    if not uow.animales.incrementar_version(animal.id, version):
+        raise ErrorApi(409, "VERSION_OBSOLETA", "El animal cambió desde que lo consultaste. Recarga e intenta de nuevo.")
+    nuevo = EstadoAnimal(animal_id=animal.id, estado=estado, fecha_desde=fecha_desde, motivo=motivo,
+                         responsable_id=actor.id)
+    uow.estados.agregar(nuevo)
+    uow.flush()
+    auditoria.registrar(uow.auditoria, entidad="animal", entidad_id=animal.id, accion="cambiar_estado",
+                        actor=actor, antes=antes, despues=despues, motivo=motivo)
+    return nuevo
+
+
+def cambiar_estado(uow: UnidadDeTrabajo, actor: Usuario, animal_id: int, *, estado: str, fecha_desde: date,
+                   motivo: str | None, version: int) -> tuple[EstadoAnimal, Animal]:
+    animal, motivo, vigente = validar_cambio_estado(uow, animal_id, estado=estado, fecha_desde=fecha_desde,
+                                                    motivo=motivo, version=version)
     try:
-        # Compara y actualiza la versión en una sola operación: si otro la cambió antes, no toca ninguna fila.
-        if not uow.animales.incrementar_version(animal.id, version):
-            raise ErrorApi(409, "VERSION_OBSOLETA", "El animal cambió desde que lo consultaste. Recarga e intenta de nuevo.")
-        nuevo = EstadoAnimal(animal_id=animal.id, estado=estado, fecha_desde=fecha_desde, motivo=motivo,
-                             responsable_id=actor.id)
-        uow.estados.agregar(nuevo)
-        uow.flush()
-        auditoria.registrar(uow.auditoria, entidad="animal", entidad_id=animal.id, accion="cambiar_estado",
-                            actor=actor, antes=antes, despues=despues, motivo=motivo)
+        nuevo = escribir_cambio_estado(uow, actor, animal, vigente, estado=estado, fecha_desde=fecha_desde,
+                                       motivo=motivo, version=version)
         uow.commit()
     except ErrorIntegridad as exc:
         uow.rollback()

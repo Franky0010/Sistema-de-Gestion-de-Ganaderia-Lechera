@@ -7,12 +7,15 @@ from .animales import RepositorioAnimalesSQL
 from .auditoria import RepositorioAuditoriaSQL
 from .estados import RepositorioEstadosSQL
 from .ordenos import RepositorioOrdenosSQL
+from .produccion import RepositorioProduccionSQL
+from .salidas import RepositorioSalidasSQL
 from .sesiones import RepositorioSesionesSQL
 from .unidad_de_trabajo import UnidadDeTrabajoSQL
 from .usuarios import RepositorioUsuariosSQL
 
 __all__ = [
     "RepositorioAnimalesSQL", "RepositorioAuditoriaSQL", "RepositorioEstadosSQL",
-    "RepositorioOrdenosSQL", "RepositorioSesionesSQL", "RepositorioUsuariosSQL",
+    "RepositorioOrdenosSQL", "RepositorioProduccionSQL", "RepositorioSalidasSQL",
+    "RepositorioSesionesSQL", "RepositorioUsuariosSQL",
     "UnidadDeTrabajoSQL",
 ]

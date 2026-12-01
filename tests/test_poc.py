@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 
-import httpx
+import httpx2
 import pytest
 from sqlalchemy import func, select
 
@@ -79,7 +79,7 @@ def test_creacion_valida_deja_un_ordeno_y_su_auditoria(entorno):
 
 def test_cero_litros_es_un_registro_valido(entorno):
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as c:
             return await c.post("/ordenos", json=payload(entorno.animal_id, prod="0", desc="0"), headers=HEADERS)
 
     assert asyncio.run(run()).status_code == 201
@@ -90,7 +90,7 @@ def test_dos_solicitudes_simultaneas_50_veces_una_creacion_y_un_conflicto(entorn
     resultados = []
 
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as c:
             for i in range(50):
                 fecha = FECHA_BASE + timedelta(days=i)  # clave nueva en cada repetición
                 cuerpo = payload(entorno.animal_id, fecha=fecha)
@@ -171,7 +171,7 @@ def test_fallo_antes_del_commit_deja_cero_registros(entorno, monkeypatch):
 )
 def test_cantidades_invalidas_no_se_persisten(entorno, prod, desc, motivo):
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as c:
             return await c.post("/ordenos", json=payload(entorno.animal_id, prod=prod, desc=desc), headers=HEADERS)
 
     r = asyncio.run(run())
@@ -182,7 +182,7 @@ def test_cantidades_invalidas_no_se_persisten(entorno, prod, desc, motivo):
 
 def test_animal_inexistente_devuelve_404_sin_escribir(entorno):
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as c:
             return await c.post("/ordenos", json=payload(animal_id=9999), headers=HEADERS)
 
     assert asyncio.run(run()).status_code == 404
@@ -192,7 +192,7 @@ def test_animal_inexistente_devuelve_404_sin_escribir(entorno):
 def test_arete_vacio_se_rechaza_sin_persistir(entorno, arete):
     inicial = contar(entorno.SessionLocal, Animal)
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as c:
             return await c.post("/animales", json={"arete": arete})
     assert asyncio.run(run()).status_code == 422
     assert contar(entorno.SessionLocal, Animal) == inicial
@@ -200,7 +200,7 @@ def test_arete_vacio_se_rechaza_sin_persistir(entorno, arete):
 
 def test_arete_normalizado_conserva_unicidad(entorno):
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as c:
             nuevo = await c.post("/animales", json={"arete": "  v-002  "})
             repetido = await c.post("/animales", json={"arete": "V-002"})
             return nuevo, repetido
@@ -217,7 +217,7 @@ def test_cantidades_extremas_devuelven_422_sin_escribir(entorno, cantidad, campo
     async def run():
         cuerpo = payload(entorno.animal_id)
         cuerpo[campo] = cantidad
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as c:
             return await c.post("/ordenos", json=cuerpo, headers=HEADERS)
     assert asyncio.run(run()).status_code == 422
     assert contar(entorno.SessionLocal, Ordeno) == 0

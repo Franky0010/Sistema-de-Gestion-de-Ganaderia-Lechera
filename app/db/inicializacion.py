@@ -15,3 +15,5 @@ def inicializar_base(engine: Engine) -> None:
     Base.metadata.create_all(engine)
     triggers.proteger_auditoria(engine)  # triggers: la auditoría no se edita ni se borra
     triggers.proteger_historial(engine)  # triggers: el historial de estados solo crece
+    triggers.proteger_ordenos(engine)  # triggers: ordeño sin borrado, identidad fija, fecha >= ingreso
+    triggers.proteger_salidas(engine)  # triggers: salida solo inserción y coherente con el historial

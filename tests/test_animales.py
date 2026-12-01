@@ -396,8 +396,7 @@ def test_incompatibilidad_con_un_ordeno_real_registrado_por_la_api_del_poc(api):
     assert codigo(cambiar(admin, a["id"], "seco", dia(5), 1)) == (409, "ESTADO_INCOMPATIBLE")
 
 
-@pytest.mark.xfail(strict=True, reason="PENDIENTE PB-07: POST /ordenos aún no consulta el estado del animal")
-def test_pendiente_el_registro_de_ordenos_debe_rechazar_animales_no_productivos(api):
+def test_el_registro_de_ordenos_rechaza_animales_no_productivos(api):  # antes xfail; resuelto en S2-HT-02
     admin = cliente_con_sesion(api, "admin")
     a = crear(admin)
     assert cambiar(admin, a["id"], "seco", dia(5), 1).status_code == 201
@@ -405,7 +404,7 @@ def test_pendiente_el_registro_de_ordenos_debe_rechazar_animales_no_productivos(
         "/ordenos", headers={"X-Usuario": "operario@finca.co"},
         json={"animal_id": a["id"], "fecha": dia(1), "turno": "mañana",
               "litros_producidos": "10", "litros_descartados": "0"})
-    assert r.status_code in (409, 422)  # hoy responde 201: la integración queda pendiente
+    assert r.status_code == 409  # ESTADO_INCOMPATIBLE: el animal estaba seco en esa fecha
 
 
 def test_historial_conserva_fecha_motivo_responsable_en_orden_cronologico(api):
