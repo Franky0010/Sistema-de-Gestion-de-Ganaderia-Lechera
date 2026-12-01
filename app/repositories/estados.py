@@ -57,3 +57,10 @@ class RepositorioEstadosSQL(RepositorioEstados):
             select(EstadoAnimal.id).where(EstadoAnimal.animal_id == animal_id,
                                           EstadoAnimal.fecha_desde == fecha)
         ))
+
+    @traducir_errores
+    def de_animal(self, animal_id: int):
+        return self._db.scalars(
+            select(EstadoAnimal).where(EstadoAnimal.animal_id == animal_id)
+            .order_by(EstadoAnimal.fecha_desde, EstadoAnimal.id)
+        ).all()

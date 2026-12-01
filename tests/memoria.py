@@ -87,6 +87,12 @@ class RepoAnimales(_Repo):
         animal.version += 1
         return True
 
+    def buscar(self, texto, page, page_size):
+        t = texto.lower()
+        fil = [a for a in self._todos() if t in a.arete.lower() or (t.isdigit() and a.id == int(t))]
+        fil.sort(key=lambda a: a.id)
+        return fil[(page - 1) * page_size: page * page_size], len(fil)
+
 
 class RepoEstados(_Repo):
     tabla = "estados"
@@ -111,6 +117,9 @@ class RepoEstados(_Repo):
     def existe_cambio_en(self, animal_id, fecha):
         return any(e.fecha_desde == fecha for e in self._de(animal_id))
 
+    def de_animal(self, animal_id):
+        return self._de(animal_id)
+
 
 class RepoOrdenos(_Repo):
     tabla = "ordenos"
@@ -124,6 +133,9 @@ class RepoOrdenos(_Repo):
             return False
         ordeno.version += 1
         return True
+
+    def de_animal(self, animal_id):
+        return sorted((o for o in self._todos() if o.animal_id == animal_id), key=lambda o: (o.fecha, o.id))
 
     def hay_vigentes(self, animal_id, desde, hasta=None):
         return any(o.animal_id == animal_id and not o.anulado and o.fecha >= desde
@@ -169,6 +181,19 @@ class RepoAuditoria(_Repo):
                and (not accion or a.accion == accion) and (usuario_id is None or a.usuario_id == usuario_id)]
         fil.sort(key=lambda a: -a.id)
         return fil[(page - 1) * page_size: page * page_size], len(fil)
+
+    def de_animal(self, animal_id, *, acciones=None, page=None, page_size=None):
+        ordenos = {o.id for o in self._a.todos("ordenos") if o.animal_id == animal_id}
+        salidas = {x.id for x in self._a.todos("salidas") if x.animal_id == animal_id}
+        fil = [a for a in self._todos()
+               if ((a.entidad == "animal" and a.entidad_id == animal_id)
+                   or (a.entidad == "ordeno" and a.entidad_id in ordenos)
+                   or (a.entidad == "salida" and a.entidad_id in salidas))
+               and (acciones is None or a.accion in acciones)]
+        fil.sort(key=lambda a: -a.id)
+        if page is not None and page_size is not None:
+            return fil[(page - 1) * page_size: page * page_size], len(fil)
+        return fil, len(fil)
 
 
 class UnidadDeTrabajoMemoria:

@@ -72,6 +72,14 @@ class RepositorioAnimales(Protocol):
         había cambiado (control de concurrencia optimista)."""
         ...
 
+    def buscar(self, texto: str, page: int, page_size: int) -> tuple[Sequence[Animal], int]:
+        """PB-05: página de animales (por id) y total que cumple la búsqueda.
+
+        `texto` ya viene recortado; vacío significa sin filtro. Coincide con el arete (contiene el texto, sin
+        distinguir mayúsculas) o, si el texto son solo dígitos, también con el id exacto. Incluye
+        a los animales fuera del hato. El total se calcula ANTES de paginar."""
+        ...
+
 
 class RepositorioEstados(Protocol):
     def agregar(self, estado: EstadoAnimal) -> None:
@@ -98,6 +106,10 @@ class RepositorioEstados(Protocol):
         """True si ya hay un cambio de estado registrado con esa fecha_desde."""
         ...
 
+    def de_animal(self, animal_id: int) -> Sequence[EstadoAnimal]:
+        """PB-05: todos los cambios de estado del animal (más antiguo primero), sin paginar."""
+        ...
+
 
 class RepositorioOrdenos(Protocol):
     def agregar(self, ordeno: Ordeno) -> None:
@@ -117,6 +129,10 @@ class RepositorioOrdenos(Protocol):
 
         Devuelve True si la versión coincidía y se incrementó; False si alguien más ya la había
         cambiado."""
+        ...
+
+    def de_animal(self, animal_id: int) -> Sequence[Ordeno]:
+        """PB-05: todos los ordeños del animal, vigentes y anulados (por fecha y turno)."""
         ...
 
 
@@ -150,6 +166,15 @@ class RepositorioAuditoria(Protocol):
     def buscar(self, *, entidad: str | None, entidad_id: int | None, accion: str | None,
                usuario_id: int | None, page: int, page_size: int) -> tuple[Sequence[Auditoria], int]:
         """Página de auditoría (más reciente primero) y total, con filtros opcionales."""
+        ...
+
+    def de_animal(self, animal_id: int, *, acciones: Sequence[str] | None = None,
+                  page: int | None = None, page_size: int | None = None) -> tuple[Sequence[Auditoria], int]:
+        """PB-05: auditoría que toca a un animal: la del animal, la de sus ordeños y la de su salida.
+
+        `acciones` limita a esas acciones (None = todas). Más reciente primero. Con `page` y
+        `page_size` devuelve solo esa página; sin ellos devuelve todo. El total se calcula antes
+        de paginar."""
         ...
 
 

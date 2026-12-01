@@ -38,3 +38,9 @@ class RepositorioOrdenosSQL(RepositorioOrdenos):
             .values(version=Ordeno.version + 1).execution_options(synchronize_session=False)
         )
         return resultado.rowcount == 1
+
+    @traducir_errores
+    def de_animal(self, animal_id: int):
+        return self._db.scalars(
+            select(Ordeno).where(Ordeno.animal_id == animal_id).order_by(Ordeno.fecha, Ordeno.id)
+        ).all()
