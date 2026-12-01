@@ -4,11 +4,11 @@ Proyecto académico de **IS873 — Laboratorio de Software**, Universidad Tecnol
 
 Aplicación web propuesta para centralizar la información de los animales, registrar ordeños y facilitar el seguimiento de la producción de una finca lechera. Busca reemplazar la consolidación manual de cuadernos y hojas de cálculo por registros consistentes, permisos por rol, historial e indicadores verificables.
 
-**Estado actual:** frontend del sprint 1 rediseñado, con acceso y administración de usuarios integrados al backend de Franky. Se comprobaron login/logout, persistencia y expiración de sesión, creación, edición y desactivación de usuarios, correo duplicado y campos obligatorios. El backend de Juan Manuel incorpora animales, estados y auditoría. Esta entrega completa el listado paginado de animales y el motivo de desactivación exigido por la API; ambos flujos se verificaron desde el navegador.
+**Estado actual:** Sprint 2 en curso. El frontend del Sprint 2 está integrado con el backend de la rama `feature/s2-ht-02-ordenos`: registro de ordeños con validaciones, corrección, anulación y reactivación con motivo, salida del rebaño y ficha del animal con totales, historial y auditoría. Se probó contra la API real (ver [contrato API del Sprint 2](docs/contrato-api-sprint2.md)). **Falta el listado general de ordeños con totales (#52)**: hasta entonces la pantalla Ordeños lo indica y los totales están en la ficha de cada animal; en `npm run demo` el listado funciona con datos simulados.
 
-El diseño combina acceso con paisaje y formulario, navegación lateral carbón y tablas compactas. Usa SVG locales de Google Material Symbols. Se revisaron las pantallas en anchos de 320, 390, 768, 1280 y 1440 px. El paisaje es una imagen decorativa generada, con procedencia incluida en sus archivos.
+El diseño combina acceso con paisaje y formulario, navegación lateral carbón y tablas compactas. Usa SVG locales de Google Material Symbols. Las pantallas del Sprint 2 se revisaron en anchos de 320, 390, 768 y 1440 px.
 
-Para probar la interfaz: `cd frontend`, `npm ci`, `npm run demo`; abrir `http://127.0.0.1:5173/ui/`. Ver [guía del frontend](frontend/README.md) y [propuesta de contrato API para el equipo](docs/contrato-api-sprint1.md).
+Para probar la interfaz: `cd frontend`, `npm ci`, `npm run demo`; abrir `http://127.0.0.1:5173/ui/`. Ver [guía del frontend](frontend/README.md) y los contratos API del [Sprint 1](docs/contrato-api-sprint1.md) y del [Sprint 2](docs/contrato-api-sprint2.md).
 
 La entrega de Nota 2 incluye el [informe consolidado](docs/sprint-review-1.md) ([PDF](docs/sprint-review-1.pdf)), el [guion de demostración](docs/demo-sprint1.md), el [script reproducible](scripts/demo_sprint1.py) y el [corte del tablero](docs/evidencia/tablero-2026-11-05.csv).
 
@@ -38,6 +38,7 @@ La entrega de Nota 2 incluye el [informe consolidado](docs/sprint-review-1.md) (
 | [Prueba de concepto](docs/POC.md)                        | Riesgo técnico evaluado, procedimiento, resultados y limitaciones de concurrencia y atomicidad.                                           |
 | [Frontend](frontend/README.md)                           | Demo, rutas, pruebas y compilación.                                                                                                       |
 | [Contrato de API](docs/contrato-api-sprint1.md)          | Endpoints y responsables de implementación.                                                                                               |
+| [Contrato de API Sprint 2](docs/contrato-api-sprint2.md) | Rutas reales de ordeños, salidas, ficha e historial; formatos que traduce el cliente y pendientes (#52).                                  |
 | [Backend de acceso](docs/backend-acceso.md)              | Sesiones, usuarios y configuración.                                                                                                       |
 | [Sistema visual](DESIGN.md)                              | Diseño aprobado, componentes y adaptación móvil.                                                                                          |
 
@@ -57,16 +58,16 @@ El MVP contempla captura manual en línea y dos turnos diarios: mañana y tarde.
 | --------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | RF01      | Cuentas, acceso con correo y contraseña, cierre y expiración de sesión.  | Implementado e integrado con el frontend; revisión del equipo pendiente.                         |
 | RF02      | Registro de animales, identificación única y estados con fecha efectiva. | Registro, listado y cambios de estado integrados; el flujo de salida del hato continúa en PB-06. |
-| RF03      | Consulta de ficha e historial del animal.                                | Pendiente.                                                                                       |
-| RF04      | Registro de producción y descarte por animal, fecha y turno.             | Parcial: API del PoC sin sesión real ni validación de estado productivo.                         |
-| RF05      | Validación de cantidades, fechas, estados y duplicados concurrentes.     | Parcial: cantidades, turno y unicidad implementados; faltan reglas de fecha y estado.            |
-| RF06      | Totales de producción, descarte y volumen disponible.                    | Parcial: centilitros y disponibilidad de un registro; faltan acumulados.                         |
+| RF03      | Consulta de ficha e historial del animal.                                | Integrado: ficha, historial filtrable y auditoría solo para el administrador (#55, #56).         |
+| RF04      | Registro de producción y descarte por animal, fecha y turno.             | Integrado con `POST /api/v1/ordenos` (#47, #48).                                                 |
+| RF05      | Validación de cantidades, fechas, estados y duplicados concurrentes.     | Validación en el cliente y en el servidor, incluidos duplicados y estado productivo (#49, #50).   |
+| RF06      | Totales de producción, descarte y volumen disponible.                    | Parcial: totales por animal en la ficha; falta `GET /ordenos` con totales por filtro (#52).      |
 | RF07      | Consultas por animal y período y comparación entre períodos.             | Pendiente.                                                                                       |
 | RF08      | Promedio diario y cobertura de turnos.                                   | Pendiente.                                                                                       |
 | RF09      | Reportes filtrados dentro de la aplicación.                              | Pendiente.                                                                                       |
-| RF10      | Corrección, anulación y reactivación con motivo y control de versión.    | Pendiente; el PoC registra auditoría de creación.                                                |
+| RF10      | Corrección, anulación y reactivación con motivo y control de versión.    | Integrado, con motivo, versión y auditoría (#53, #54).                                           |
 | RF11      | Autorización en el servidor según el rol vigente.                        | Implementada para sesión y usuarios; aplicada también a animales; extensión a ordeños pendiente. |
-| RF12      | Salidas del rebaño conservando el historial.                             | Pendiente.                                                                                       |
+| RF12      | Salidas del rebaño conservando el historial.                             | Integrado: tipo, fecha, motivo y confirmación; bloquea salidas con ordeños posteriores (#45, #46). |
 | RF13      | Alertas internas por disminución de producción y umbral configurable.    | Pendiente.                                                                                       |
 
 ### Ampliaciones y exclusiones
@@ -115,7 +116,7 @@ El diseño propone una aplicación cliente-servidor con API REST y persistencia 
 
 | Componente     | Tecnología                               | Situación                                                                      |
 | -------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| Interfaz       | HTML, Tailwind CSS y JavaScript con Vite | Rediseño adaptable; sesión, usuarios, registro y cambios de estado integrados. |
+| Interfaz       | HTML, Tailwind CSS y JavaScript con Vite | Sprints 1 y 2 integrados con la API; falta el listado general de ordeños (#52). |
 | API            | Python y FastAPI                         | Sesión y usuarios en /api/v1, más rutas del PoC.                               |
 | Validación     | Pydantic y servicios de negocio          | Implementación parcial.                                                        |
 | Persistencia   | SQLAlchemy y SQLite                      | Usuarios, sesiones, auditoría y datos del PoC.                                 |
@@ -209,13 +210,20 @@ SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL 
 │       ├── crear_admin.py             # Crea el primer administrador
 │       └── respaldo.py                # Respaldo y restauración desde consola
 ├── frontend/                          # Vite, HTML, Tailwind CSS y JavaScript
-│   ├── src/views.js                   # Pantallas y formularios
+│   ├── src/views.js                   # Pantallas y formularios del Sprint 1, navegación y componentes
+│   ├── src/views-ordenos.js           # Ordeños: listado con totales, registro y corrección (Sprint 2)
+│   ├── src/views-ficha.js             # Ficha, historial, auditoría y salida del animal (Sprint 2)
+│   ├── src/main.js                    # Rutas hash, formularios y diálogos
+│   ├── src/domain.js                  # Validaciones del cliente, litros y formatos
+│   ├── src/adaptador.js               # Traduce respuestas del backend del Sprint 2 a la forma de las vistas
+│   ├── src/demo.js                    # API simulada en memoria (solo `npm run demo`)
 │   ├── src/styles.css                 # Diseño adaptable
 │   ├── src/api.js                     # Cliente de /api/v1
 │   ├── src/assets/                    # Paisaje e iconos locales
 │   └── tests/                         # Pruebas unitarias y de navegador
 ├── docs/
 │   ├── contrato-api-sprint1.md
+│   ├── contrato-api-sprint2.md        # Rutas del Sprint 2 y pendientes
 │   ├── backend-acceso.md
 │   ├── assets/planteamiento-y-diseno/ # Diagramas y mockups
 │   ├── POC.md
@@ -375,7 +383,7 @@ La respuesta válida es `201`, con producción, descarte y disponibilidad. Repet
 
 ## Pruebas
 
-El rediseño pasó 6 pruebas unitarias del cliente y 7 pruebas Playwright. Se comprobaron además los flujos de sesión y usuarios contra el backend real con una base temporal, incluidos campos obligatorios, correo duplicado, desactivación y expiración. La revisión visual cubrió cinco anchos entre 320 y 1440 px.
+El frontend pasa 10 pruebas unitarias y 13 pruebas Playwright con la demo o respuestas interceptadas: registro de ordeños con validaciones, duplicados y pendientes del turno, totales sin anulados, corrección, anulación y reactivación con motivo, salida definitiva, historial filtrable, auditoría solo para el administrador, permisos por rol y ausencia de desbordamiento en 320 px. Además, `tests/browser/integracion.spec.js` recorre esos flujos **contra el backend real** (rama `feature/s2-ht-02-ordenos` fusionada con `main`); se omite si no se define `INTEGRACION_URL` (ver [contrato del Sprint 2](docs/contrato-api-sprint2.md#prueba-de-integración)). Con ambas ramas fusionadas también pasan las 261 pruebas del backend.
 
 Desde `frontend/`:
 
@@ -385,7 +393,7 @@ npm.cmd run test:e2e
 npm.cmd run build
 ```
 
-Playwright usa Chrome o Edge instalados en Windows y levanta servidores en 5173/5174. En otros entornos instalar Chromium con `npx playwright install chromium`. La suite del navegador usa demo y respuestas interceptadas; la comprobación integrada con el backend real se realizó por separado.
+Playwright usa Chrome o Edge instalados en Windows y levanta servidores en 5173/5174. En Linux usa `/usr/bin/google-chrome` si existe; también se puede indicar otro navegador con la variable `CHROME_PATH`, o instalar Chromium con `npx playwright install chromium`. La suite del navegador usa demo y respuestas interceptadas; la comprobación integrada con el backend real se realizó por separado.
 
 Desde la raíz del repositorio, en Windows:
 
@@ -418,7 +426,7 @@ El backlog agrupa 22 elementos en seis épicas: acceso y usuarios, gestión del 
 | Sprint propuesto | Objetivo                                                     |
 | ---------------- | ------------------------------------------------------------ |
 | 1                | Acceso, usuarios, animales y base de seguridad e integridad. |
-| 2                | Ordeños, estados/salidas, correcciones e historial.          |
+| 2                | Ordeños, estados/salidas, correcciones e historial. Tareas y responsables en el [tablero](https://github.com/users/Franky0010/projects/2) (#45–#57). |
 | 3                | Consultas, comparaciones, indicadores, reportes y alertas.   |
 | 4                | Integración, rendimiento, validación y despliegue.           |
 

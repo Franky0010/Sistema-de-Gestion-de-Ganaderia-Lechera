@@ -88,7 +88,13 @@ Botones y etiquetas de estado con radio de 5px; inputs de 7px, navegación de 8p
 - **Campos:** altura mínima de 44px, etiqueta visible, ayuda y error asociados mediante `aria-describedby`. La edad estimada usa «Edad estimada al ingreso (meses)» y conserva el ancho disponible en móvil.
 - **Navegación:** activo con `aria-current`, cuenta y rol visibles, retorno al inicio de formularios y enlace de salto al contenido.
 - **Tablas:** filas compactas, cabeceras discretas, arete y nombre para identificar animales; nombre y correo para usuarios. Búsqueda explícita, filtros y paginación. Las listas no tienen tarjeta envolvente ni símbolos decorativos por fila.
-- **Confirmación:** diálogo nativo de desactivación, Cancelar como foco inicial y acción bloqueada durante envío.
+- **Confirmación:** diálogo nativo con motivo obligatorio para desactivar cuentas y anular o reactivar ordeños; diálogo sin motivo para la salida del hato, que es definitiva. Cancelar o «Revisar de nuevo» como foco inicial y acción bloqueada durante envío.
+- **Totales (Sprint 2):** franja entre dos separadores con cuatro valores (producción, descarte, disponible, ordeños vigentes) de 22px, numerales tabulares y una línea que explica el período y que los anulados no suman. Disponible en verde bosque. No son tarjetas ni métricas decorativas: solo aparecen donde la historia lo pide (ordeños y ficha).
+- **Turno y tipo de salida:** control segmentado de radios nativos, opción activa en verde bosque; error en el borde del grupo.
+- **Litros:** campo de texto con `inputmode="decimal"`, unidad «L» dentro del campo y vista previa del disponible que se activa cuando ambos valores son válidos.
+- **Ordeños anulados:** fila atenuada, cantidades tachadas y etiqueta «Anulado» con texto; «Corregido» como nota junto a «Vigente».
+- **Historial:** línea de tiempo con fecha a la izquierda, marcador de 9px por tipo de evento (estado verde, salida neutro, corrección ámbar, anulación roja) y título, detalle, motivo y responsable. Filtros como botones con `aria-pressed`. En móvil la fecha pasa encima del título.
+- **Ficha:** contenido principal con totales e historial; datos del animal en una columna lateral de 264px con separador, que pasa arriba en dos columnas por debajo de 960px. Auditoría en `<details>` cargada al abrir, solo para el administrador.
 - **Acceso:** imagen decorativa `frontend/src/assets/pasture.webp`, generada con IA, con prompt y fecha en `pasture.webp.json`. No representa la finca del usuario. `alt=""` y recorte `object-fit: cover`.
 - **Accesibilidad:** foco visible de 3px con separación de 3px; estados de carga, vacío, error y confirmación explícitos. Los SVG decorativos se ocultan a tecnologías de asistencia.
 
@@ -97,6 +103,6 @@ Botones y etiquetas de estado con radio de 5px; inputs de 7px, navegación de 8p
 - Do mantener una acción principal clara y errores que indiquen cómo corregir el problema.
 - Do conservar iconos oficiales locales y su licencia en `frontend/src/assets/icons`.
 - Do probar vistas completas en escritorio, tablet y móvil, incluyendo textos largos y formularios.
-- Don't introducir gráficas, métricas ni datos de negocio inventados para llenar espacio.
+- Don't introducir gráficas, métricas ni datos de negocio inventados para llenar espacio. Los totales del Sprint 2 vienen de la API y responden a PB-09.
 - Don't presentar la imagen generada ni los datos de demostración como información real de la finca.
 - Don't modificar el comportamiento de la API para resolver decisiones visuales.
