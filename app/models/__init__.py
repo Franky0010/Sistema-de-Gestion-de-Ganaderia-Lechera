@@ -10,8 +10,11 @@ from .sesion import Sesion
 from .animal import Animal
 from .estado_animal import ESTADOS_ANIMAL, EstadoAnimal
 from .ordeno import Ordeno
+from .produccion_diaria import ProduccionDiaria
+from .salida_animal import TIPOS_SALIDA, SalidaAnimal
 from .auditoria import Auditoria
 
 __all__ = [
     "Base", "Usuario", "Sesion", "Animal", "ESTADOS_ANIMAL", "EstadoAnimal", "Ordeno", "Auditoria",
+    "ProduccionDiaria", "SalidaAnimal", "TIPOS_SALIDA",
 ]
