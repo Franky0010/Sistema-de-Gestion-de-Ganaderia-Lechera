@@ -1,9 +1,10 @@
-"""/api/v1/animales (PB-03 y cambios de estado). Escribe solo el administrador; leen los tres roles."""
+"""/api/v1/animales (PB-03, cambios de estado y salida del hato). Escribe solo el administrador; leen los tres roles."""
 from fastapi import APIRouter, Depends, Query
 
 from app.api import dependencias
-from app.schemas.animales import AnimalNuevo, CambioEstado
+from app.schemas.animales import AnimalNuevo, CambioEstado, SalidaNueva
 from app.services import animales as servicio_animales
+from app.services import salidas as servicio_salidas
 from app.services.puertos import UnidadDeTrabajo
 
 
@@ -37,4 +38,16 @@ def cambiar_estado(animal_id: int, datos: CambioEstado, ctx=Depends(solo_admin_e
         uow, ctx.usuario, animal_id, estado=datos.estado, fecha_desde=datos.fecha_desde,
         motivo=datos.motivo, version=datos.version)
     return {"estado": servicio_animales.estado_publico(estado),
+            "animal": servicio_animales.animal_publico(uow.estados, animal)}
+
+
+@router.post("/{animal_id}/salida", status_code=201)
+def registrar_salida(animal_id: int, datos: SalidaNueva, ctx=Depends(solo_admin_escribe),
+                     uow: UnidadDeTrabajo = Depends(dependencias.get_uow)):
+    """Salida del hato: estado fuera_del_hato + detalle de la salida + auditoría, en una transacción."""
+    salida, estado, animal = servicio_salidas.registrar_salida(
+        uow, ctx.usuario, animal_id, tipo=datos.tipo, fecha=datos.fecha, motivo=datos.motivo,
+        observaciones=datos.observaciones, version=datos.version)
+    return {"salida": servicio_salidas.salida_publica(salida),
+            "estado": servicio_animales.estado_publico(estado),
             "animal": servicio_animales.animal_publico(uow.estados, animal)}

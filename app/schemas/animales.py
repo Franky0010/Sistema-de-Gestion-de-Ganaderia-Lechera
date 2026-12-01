@@ -23,3 +23,13 @@ class CambioEstado(BaseModel):
     fecha_desde: date
     motivo: str
     version: StrictInt
+
+
+class SalidaNueva(BaseModel):
+    """Salida del hato (PB-06): tipo, fecha efectiva y motivo obligatorios; observaciones opcionales."""
+    model_config = ConfigDict(extra="forbid")
+    tipo: str
+    fecha: date
+    motivo: str
+    observaciones: Optional[str] = None
+    version: StrictInt
