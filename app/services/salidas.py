@@ -34,16 +34,26 @@ def salida_publica(s: SalidaAnimal) -> dict:
             "motivo": s.motivo, "observaciones": s.observaciones, "responsable_id": s.responsable_id}
 
 
-def _validar_tipo_y_observaciones(tipo: str, observaciones: str | None) -> str | None:
+def _validar_campos_propios(tipo: str, motivo: str | None, observaciones: str | None) -> tuple[str | None, dict]:
+    """Campos que solo conoce la salida: tipo (obligatorio), motivo (obligatorio) y observaciones (opcional).
+
+    Devuelve (observaciones normalizadas, errores por campo). No lanza: así el 422 puede reunir estos
+    errores con los de la fecha en una sola respuesta y el usuario corrige todo de una vez."""
     errores = {}
     if tipo not in TIPOS_SALIDA:
         errores["tipo"] = MENSAJE_TIPOS
+    try:
+        auditoria.validar_motivo(motivo, obligatorio=True)
+    except ErrorApi as exc:
+        errores.update(exc.fields)
     limpio = (observaciones or "").strip()
     if len(limpio) > MAX_OBSERVACIONES:
         errores["observaciones"] = f"Máximo {MAX_OBSERVACIONES} caracteres."
-    if errores:
-        raise ErrorApi(422, "VALIDACION", "Revisa los campos indicados.", errores)
-    return limpio or None
+    return (limpio or None), errores
+
+
+def _error_de_validacion(errores: dict) -> ErrorApi:
+    return ErrorApi(422, "VALIDACION", "Revisa los campos indicados.", errores)
 
 
 def _con_campos_de_salida(exc: ErrorApi) -> ErrorApi:
@@ -56,12 +66,19 @@ def _con_campos_de_salida(exc: ErrorApi) -> ErrorApi:
 def registrar_salida(uow: UnidadDeTrabajo, actor: Usuario, animal_id: int, *, tipo: str, fecha: date,
                      motivo: str | None, observaciones: str | None, version: int
                      ) -> tuple[SalidaAnimal, EstadoAnimal, Animal]:
-    observaciones = _validar_tipo_y_observaciones(tipo, observaciones)
+    observaciones, errores = _validar_campos_propios(tipo, motivo, observaciones)
     try:
         animal, motivo, vigente = validar_cambio_estado(uow, animal_id, estado="fuera_del_hato", fecha_desde=fecha,
                                                         motivo=motivo, version=version)
     except ErrorApi as exc:
-        raise _con_campos_de_salida(exc) from exc
+        exc = _con_campos_de_salida(exc)
+        if errores and exc.status == 422:  # fecha inválida + otros campos inválidos: todo en un solo 422
+            raise _error_de_validacion({**exc.fields, **errores}) from exc
+        if errores:  # los datos mal formados se corrigen antes que cualquier conflicto de estado
+            raise _error_de_validacion(errores) from exc
+        raise exc
+    if errores:
+        raise _error_de_validacion(errores)
     try:
         estado = escribir_cambio_estado(uow, actor, animal, vigente, estado="fuera_del_hato", fecha_desde=fecha,
                                         motivo=motivo, version=version)

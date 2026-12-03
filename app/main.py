@@ -8,8 +8,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.manejadores_errores import instalar_manejadores
-from app.api.poc import animales as poc_animales
-from app.api.poc import ordenos as poc_ordenos
 from app.api.v1.router import api_router
 from app.db.inicializacion import inicializar_base
 from app.db.session import engine
@@ -21,8 +19,6 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="PoC - Registro de ordeños sin duplicados", lifespan=lifespan)
+app = FastAPI(title="Sistema de Gestión de Ganadería Lechera", lifespan=lifespan)
 instalar_manejadores(app)
 app.include_router(api_router)
-app.include_router(poc_animales.router)
-app.include_router(poc_ordenos.router)

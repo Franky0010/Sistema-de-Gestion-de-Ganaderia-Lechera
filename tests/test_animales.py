@@ -384,14 +384,13 @@ def test_ordenos_anulados_no_bloquean(api):
     assert cambiar(admin, a["id"], "seco", dia(5), 1).status_code == 201
 
 
-def test_incompatibilidad_con_un_ordeno_real_registrado_por_la_api_del_poc(api):
-    """Dato de ordeño real (POST /ordenos del PoC), no una fila insertada a mano."""
+def test_incompatibilidad_con_un_ordeno_real_registrado_por_la_api(api):
+    """Dato de ordeño real (POST /api/v1/ordenos), no una fila insertada a mano."""
     admin = cliente_con_sesion(api, "admin")
     a = crear(admin)
-    poc = TestClient(app, base_url="https://testserver")
-    r = poc.post("/ordenos", headers={"X-Usuario": "operario@finca.co"},
-                 json={"animal_id": a["id"], "fecha": dia(3), "turno": "mañana",
-                       "litros_producidos": "12.50", "litros_descartados": "0"})
+    r = escribir(admin, "POST", "/api/v1/ordenos",
+                 {"animal_id": a["id"], "fecha": dia(3), "turno": "mañana",
+                  "litros_producidos": "12.50", "litros_descartados": "0"})
     assert r.status_code == 201, r.text
     assert codigo(cambiar(admin, a["id"], "seco", dia(5), 1)) == (409, "ESTADO_INCOMPATIBLE")
 
@@ -400,11 +399,10 @@ def test_el_registro_de_ordenos_rechaza_animales_no_productivos(api):  # antes x
     admin = cliente_con_sesion(api, "admin")
     a = crear(admin)
     assert cambiar(admin, a["id"], "seco", dia(5), 1).status_code == 201
-    r = TestClient(app, base_url="https://testserver").post(
-        "/ordenos", headers={"X-Usuario": "operario@finca.co"},
-        json={"animal_id": a["id"], "fecha": dia(1), "turno": "mañana",
-              "litros_producidos": "10", "litros_descartados": "0"})
-    assert r.status_code == 409  # ESTADO_INCOMPATIBLE: el animal estaba seco en esa fecha
+    r = escribir(admin, "POST", "/api/v1/ordenos",
+                 {"animal_id": a["id"], "fecha": dia(1), "turno": "mañana",
+                  "litros_producidos": "10", "litros_descartados": "0"})
+    assert codigo(r) == (409, "ESTADO_INCOMPATIBLE")  # el animal estaba seco en esa fecha
 
 
 def test_historial_conserva_fecha_motivo_responsable_en_orden_cronologico(api):

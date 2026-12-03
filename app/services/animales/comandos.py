@@ -72,10 +72,13 @@ def validar_cambio_estado(uow: UnidadDeTrabajo, animal_id: int, *, estado: str, 
         raise ErrorApi(422, "VALIDACION", "Revisa los campos indicados.", errores)
     motivo = auditoria.validar_motivo(motivo, obligatorio=True)
 
-    if version != animal.version:
-        raise ErrorApi(409, "VERSION_OBSOLETA", "El animal cambió desde que lo consultaste. Recarga e intenta de nuevo.")
+    # "Ya retirado" va ANTES que la versión: tras una salida la versión sube, así que un reintento o un
+    # doble clic llega con la versión vieja y debe oír "ya salió del hato", no "recarga" (que sugiere
+    # que aún se puede registrar algo).
     if uow.estados.tiene_estado(animal.id, "fuera_del_hato"):
         raise ErrorApi(409, "ESTADO_INCOMPATIBLE", "El animal ya salió del hato.")
+    if version != animal.version:
+        raise ErrorApi(409, "VERSION_OBSOLETA", "El animal cambió desde que lo consultaste. Recarga e intenta de nuevo.")
     if uow.estados.existe_cambio_en(animal.id, fecha_desde):
         raise _cambio_diario_duplicado()
     vigente = uow.estados.vigente_en(animal.id, fecha_desde)

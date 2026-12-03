@@ -14,7 +14,7 @@ from decimal import Decimal, DecimalException, localcontext
 
 from app.core.excepciones import BaseDeDatosOcupada, ErrorApi, ErrorIntegridad
 from app.models import Animal, Ordeno, Usuario
-from app.services import auditoria, produccion
+from app.services import auditoria, calculos, produccion
 from app.services.animales.fechas import hoy
 from app.services.puertos import UnidadDeTrabajo
 
@@ -117,11 +117,10 @@ def snapshot_ordeno(o: Ordeno, version: int | None = None) -> dict:
 
 
 def ordeno_publico(o: Ordeno) -> dict:
-    producido, descartado = o.centilitros_producidos / 100, o.centilitros_descartados / 100
+    # PB-09: la conversión a litros y el disponible (producción - descarte) salen de calculos.py.
     return {
         "id": o.id, "animal_id": o.animal_id, "fecha": o.fecha.isoformat(), "turno": o.turno,
-        "litros_producidos": producido, "litros_descartados": descartado,
-        "litros_disponibles": round(producido - descartado, 2),
+        **calculos.litros_publicos(o.centilitros_producidos, o.centilitros_descartados),
         "observaciones": o.observaciones, "anulado": bool(o.anulado), "version": o.version,
         "responsable": o.creado_por,
     }

@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 
 from app.core.excepciones import ErrorApi
 from app.models import Animal
-from app.services import auditoria
+from app.services import auditoria, calculos
 from app.services.animales.consultas import animal_publico, obtener_animal
 from app.services.animales.serializadores import _iso
 from app.services.puertos import UnidadDeTrabajo
@@ -51,7 +51,7 @@ def buscar_animales(uow: UnidadDeTrabajo, texto: str | None, *, page: int = 1, p
 
 # ---------------------------------------------------------------- ficha
 def _litros(centilitros: int | None) -> float | None:
-    return None if centilitros is None else round(centilitros / 100, 2)
+    return None if centilitros is None else calculos.a_litros(centilitros)
 
 
 def _salida(s) -> dict:
@@ -61,14 +61,12 @@ def _salida(s) -> dict:
 
 def _resumen_productivo(ordenos) -> dict:
     """Totales de los ordeños VIGENTES (los anulados no cuentan, igual que el total diario)."""
-    vigentes = [o for o in ordenos if not o.anulado]
-    producido = sum(o.centilitros_producidos for o in vigentes)
-    descartado = sum(o.centilitros_descartados for o in vigentes)
-    fechas = [o.fecha for o in vigentes]
+    producido, descartado, cantidad = calculos.totales_vigentes(ordenos)  # PB-09: regla única de "vigente"
+    fechas = [o.fecha for o in ordenos if not o.anulado]
     return {
-        "ordenos_vigentes": len(vigentes), "ordenos_anulados": len(ordenos) - len(vigentes),
+        "ordenos_vigentes": cantidad, "ordenos_anulados": len(ordenos) - cantidad,
         "litros_producidos": _litros(producido), "litros_descartados": _litros(descartado),
-        "litros_disponibles": _litros(producido - descartado),
+        "litros_disponibles": _litros(calculos.disponible_cl(producido, descartado)),
         "primer_ordeno": _iso(min(fechas)) if fechas else None,
         "ultimo_ordeno": _iso(max(fechas)) if fechas else None,
     }
