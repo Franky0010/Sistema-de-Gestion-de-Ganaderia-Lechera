@@ -4,13 +4,15 @@ Proyecto académico de **IS873 — Laboratorio de Software**, Universidad Tecnol
 
 Aplicación web propuesta para centralizar la información de los animales, registrar ordeños y facilitar el seguimiento de la producción de una finca lechera. Busca reemplazar la consolidación manual de cuadernos y hojas de cálculo por registros consistentes, permisos por rol, historial e indicadores verificables.
 
-**Estado actual:** Sprint 2 en curso. El frontend del Sprint 2 está integrado con el backend de la rama `feature/s2-ht-02-ordenos`: registro de ordeños con validaciones, corrección, anulación y reactivación con motivo, salida del rebaño y ficha del animal con totales, historial y auditoría. Se probó contra la API real (ver [contrato API del Sprint 2](docs/contrato-api-sprint2.md)). **Falta el listado general de ordeños con totales (#52)**: hasta entonces la pantalla Ordeños lo indica y los totales están en la ficha de cada animal; en `npm run demo` el listado funciona con datos simulados.
+**Estado actual:** Sprint 2 integrado en `main` (2 de diciembre de 2026, PR #58, #59 y #60). Sobre el Sprint 1 (acceso, usuarios, animales y estados) se añadieron el registro de ordeños por turno con validaciones, la corrección, anulación y reactivación con motivo y versión, la salida del rebaño y la ficha del animal con totales, historial y auditoría. Todo funciona contra la API real: `scripts/demo_sprint2.py --verify` hace 17 comprobaciones por HTTP. **Falta el listado general de ordeños con totales por filtro**: hasta que exista, la pantalla Ordeños lo indica y los totales están en la ficha de cada animal. Ver [Sprint Review 2](docs/sprint-review-2.md).
 
 El diseño combina acceso con paisaje y formulario, navegación lateral carbón y tablas compactas. Usa SVG locales de Google Material Symbols. Las pantallas del Sprint 2 se revisaron en anchos de 320, 390, 768 y 1440 px.
 
 Para probar la interfaz: `cd frontend`, `npm ci`, `npm run demo`; abrir `http://127.0.0.1:5173/ui/`. Ver [guía del frontend](frontend/README.md) y los contratos API del [Sprint 1](docs/contrato-api-sprint1.md) y del [Sprint 2](docs/contrato-api-sprint2.md).
 
-La entrega de Nota 2 incluye el [informe consolidado](docs/sprint-review-1.md) ([PDF](docs/sprint-review-1.pdf)), el [guion de demostración](docs/demo-sprint1.md), el [script reproducible](scripts/demo_sprint1.py) y el [corte del tablero](docs/evidencia/tablero-2026-11-05.csv).
+La revisión del Sprint 2 está en [docs/sprint-review-2.md](docs/sprint-review-2.md): planificación, cambios frente al Sprint 1, criterios de aceptación, trazabilidad y guion de sustentación. Su demo reproducible es [scripts/demo_sprint2.py](scripts/demo_sprint2.py).
+
+La entrega de Nota 2 (Sprint 1) incluye el [informe consolidado](docs/sprint-review-1.md) ([PDF](docs/sprint-review-1.pdf)), el [guion de demostración](docs/demo-sprint1.md) y el [corte del tablero](docs/evidencia/tablero-2026-11-05.csv). Su script, `scripts/demo_sprint1.py`, dejó de funcionar con la refactorización por capas (#44) y se conserva solo como referencia.
 
 ## Índice
 
@@ -38,7 +40,9 @@ La entrega de Nota 2 incluye el [informe consolidado](docs/sprint-review-1.md) (
 | [Prueba de concepto](docs/POC.md)                        | Riesgo técnico evaluado, procedimiento, resultados y limitaciones de concurrencia y atomicidad.                                           |
 | [Frontend](frontend/README.md)                           | Demo, rutas, pruebas y compilación.                                                                                                       |
 | [Contrato de API](docs/contrato-api-sprint1.md)          | Endpoints y responsables de implementación.                                                                                               |
-| [Contrato de API Sprint 2](docs/contrato-api-sprint2.md) | Rutas reales de ordeños, salidas, ficha e historial; formatos que traduce el cliente y pendientes (#52).                                  |
+| [Contrato de API Sprint 2](docs/contrato-api-sprint2.md) | Rutas reales de ordeños, salidas, ficha e historial; formatos que traduce el cliente y pendientes.                                        |
+| [Sprint Review 1](docs/sprint-review-1.md)               | Planificación, criterios, resultados y trazabilidad del Sprint 1.                                                                         |
+| [Sprint Review 2](docs/sprint-review-2.md)               | Cambios frente al Sprint 1, criterios, evidencia, trazabilidad y guion de sustentación del Sprint 2.                                       |
 | [Backend de acceso](docs/backend-acceso.md)              | Sesiones, usuarios y configuración.                                                                                                       |
 | [Sistema visual](DESIGN.md)                              | Diseño aprobado, componentes y adaptación móvil.                                                                                          |
 
@@ -57,16 +61,16 @@ El MVP contempla captura manual en línea y dos turnos diarios: mañana y tarde.
 | Requisito | Funcionalidad prevista                                                   | Estado actual                                                                                    |
 | --------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | RF01      | Cuentas, acceso con correo y contraseña, cierre y expiración de sesión.  | Implementado e integrado con el frontend; revisión del equipo pendiente.                         |
-| RF02      | Registro de animales, identificación única y estados con fecha efectiva. | Registro, listado y cambios de estado integrados; el flujo de salida del hato continúa en PB-06. |
+| RF02      | Registro de animales, identificación única y estados con fecha efectiva. | Registro, listado, cambios de estado y salida del hato integrados (PB-03, PB-04, PB-06).          |
 | RF03      | Consulta de ficha e historial del animal.                                | Integrado: ficha, historial filtrable y auditoría solo para el administrador (#55, #56).         |
 | RF04      | Registro de producción y descarte por animal, fecha y turno.             | Integrado con `POST /api/v1/ordenos` (#47, #48).                                                 |
 | RF05      | Validación de cantidades, fechas, estados y duplicados concurrentes.     | Validación en el cliente y en el servidor, incluidos duplicados y estado productivo (#49, #50).   |
-| RF06      | Totales de producción, descarte y volumen disponible.                    | Parcial: totales por animal en la ficha; falta `GET /ordenos` con totales por filtro (#52).      |
+| RF06      | Totales de producción, descarte y volumen disponible.                    | Implementado por animal (ficha y total diario). Falta el listado general con totales por filtro (Sprint 3). |
 | RF07      | Consultas por animal y período y comparación entre períodos.             | Pendiente.                                                                                       |
 | RF08      | Promedio diario y cobertura de turnos.                                   | Pendiente.                                                                                       |
 | RF09      | Reportes filtrados dentro de la aplicación.                              | Pendiente.                                                                                       |
 | RF10      | Corrección, anulación y reactivación con motivo y control de versión.    | Integrado, con motivo, versión y auditoría (#53, #54).                                           |
-| RF11      | Autorización en el servidor según el rol vigente.                        | Implementada para sesión y usuarios; aplicada también a animales; extensión a ordeños pendiente. |
+| RF11      | Autorización en el servidor según el rol vigente.                        | Aplicada en todas las rutas de `/api/v1`, incluidos ordeños, correcciones, salidas y auditoría.   |
 | RF12      | Salidas del rebaño conservando el historial.                             | Integrado: tipo, fecha, motivo y confirmación; bloquea salidas con ordeños posteriores (#45, #46). |
 | RF13      | Alertas internas por disminución de producción y umbral configurable.    | Pendiente.                                                                                       |
 
@@ -78,7 +82,7 @@ Quedan fuera de esta entrega sensores, funcionamiento sin conexión, múltiples 
 
 ## Roles
 
-Estos permisos describen el objetivo del MVP. La API versionada de usuarios exige Administrador; las rutas antiguas del PoC conservan su alcance experimental.
+Estos permisos describen el objetivo del MVP. El servidor aplica los permisos en cada ruta de `/api/v1`; la interfaz solo oculta las acciones no permitidas.
 
 | Rol           | Permisos previstos                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -116,16 +120,16 @@ El diseño propone una aplicación cliente-servidor con API REST y persistencia 
 
 | Componente     | Tecnología                               | Situación                                                                      |
 | -------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| Interfaz       | HTML, Tailwind CSS y JavaScript con Vite | Sprints 1 y 2 integrados con la API; falta el listado general de ordeños (#52). |
-| API            | Python y FastAPI                         | Sesión y usuarios en /api/v1, más rutas del PoC.                               |
-| Validación     | Pydantic y servicios de negocio          | Implementación parcial.                                                        |
-| Persistencia   | SQLAlchemy y SQLite                      | Usuarios, sesiones, auditoría y datos del PoC.                                 |
+| Interfaz       | HTML, Tailwind CSS y JavaScript con Vite | Sprints 1 y 2 integrados con la API; falta el listado general de ordeños.      |
+| API            | Python y FastAPI                         | `/api/v1`: sesión, usuarios, animales, ordeños, salidas, producción diaria.     |
+| Validación     | Pydantic y servicios de negocio          | Reglas de negocio en `services/`, probadas también sin base de datos.          |
+| Persistencia   | SQLAlchemy y SQLite                      | Repositorios y unidad de trabajo; restricciones, triggers y migraciones.       |
 | Servidor local | Uvicorn                                  | Disponible mediante las dependencias.                                          |
-| Pruebas        | pytest, httpx, Node y Playwright         | Backend, validaciones del cliente y flujos de navegador.                       |
+| Pruebas        | pytest, httpx2, Node y Playwright        | Backend, cliente, navegador e integración contra la API real.                  |
 
-La arquitectura objetivo separa rutas y esquemas, servicios de negocio y repositorios. Actualmente los servicios acceden a SQLAlchemy directamente; la capa de repositorios es trabajo pendiente.
+La API está organizada en capas desde la refactorización #44: rutas y esquemas (`api/`, `schemas/`), servicios de negocio (`services/`) que dependen de interfaces (`services/puertos.py`), y repositorios SQLAlchemy (`repositories/`) que comparten una transacción mediante una unidad de trabajo. Los servicios se prueban también con una unidad de trabajo en memoria (`tests/memoria.py`).
 
-El modelo completo contempla usuarios, animales, estados, ordeños, auditoría e información para alertas y umbrales. El código actual define Usuario, Sesion, Animal, Ordeno y Auditoria.
+El modelo completo contempla usuarios, animales, estados, ordeños, auditoría e información para alertas y umbrales. El código actual define Usuario, Sesion, Animal, EstadoAnimal, Ordeno, SalidaAnimal, ProduccionDiaria y Auditoria. Los litros se guardan como centilitros enteros.
 
 SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL se evaluará si las pruebas de carga evidencian limitaciones. El despliegue del MVP deberá incorporar HTTPS, secretos fuera del repositorio, almacenamiento persistente y respaldo/restauración documentados.
 
@@ -147,17 +151,19 @@ SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL 
 │   │   │   ├── router.py              # Agrupa los routers bajo /api/v1
 │   │   │   ├── auth.py                # Login, logout, CSRF y sesión
 │   │   │   ├── usuarios.py            # Administración de cuentas
-│   │   │   ├── animales.py            # Animales y cambios de estado
+│   │   │   ├── animales.py            # Animales, estados, salida, ficha, historial y auditoría del animal
+│   │   │   ├── ordenos.py             # Registro, consulta, corrección, anulación y reactivación
+│   │   │   ├── produccion.py          # Total diario por animal (PB-09)
 │   │   │   └── auditoria.py           # Consulta de auditoría
-│   │   └── poc/                       # Rutas antiguas del PoC (sin versionar)
-│   │       ├── animales.py            # POST /animales
-│   │       └── ordenos.py             # POST /ordenos
 │   ├── services/                      # Reglas de negocio (no conocen HTTP)
 │   │   ├── puertos.py                 # Interfaces de persistencia que necesitan los servicios
 │   │   ├── auth.py                    # Abrir, validar y revocar sesiones
 │   │   ├── auditoria.py               # Registro y consulta de auditoría
-│   │   ├── ordenos.py                 # Registro de ordeños
-│   │   ├── animales_poc.py            # Alta de animales de las rutas del PoC
+│   │   ├── ordenos.py                 # Registro y validación de ordeños
+│   │   ├── correcciones.py            # Corregir, anular y reactivar con motivo y versión
+│   │   ├── salidas.py                 # Salida del hato (tipo, fecha efectiva, motivo)
+│   │   ├── calculos.py                # Centilitros, litros y disponible (regla única)
+│   │   ├── produccion.py              # Total diario derivado de los ordeños vigentes
 │   │   ├── usuarios/
 │   │   │   ├── comandos.py            # Crear y actualizar cuentas (+ auditoría, correo único)
 │   │   │   ├── consultas.py           # Listado paginado y consulta por id
@@ -165,6 +171,7 @@ SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL 
 │   │   └── animales/
 │   │       ├── comandos.py            # Alta y cambio de estado
 │   │       ├── consultas.py           # Listado e historial de estados
+│   │       ├── historial.py           # Búsqueda, ficha, historial unificado y auditoría del animal
 │   │       ├── fechas.py              # Fecha de negocio de la finca
 │   │       ├── serializadores.py      # Representación pública y snapshots
 │   │       └── validaciones.py        # Reglas del alta de un animal
@@ -176,12 +183,14 @@ SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL 
 │   │   ├── animales.py
 │   │   ├── estados.py
 │   │   ├── ordenos.py
+│   │   ├── salidas.py
+│   │   ├── produccion.py
 │   │   └── auditoria.py
 │   ├── schemas/                       # Contratos de entrada/salida (Pydantic)
 │   │   ├── auth.py
 │   │   ├── usuarios.py
 │   │   ├── animales.py
-│   │   └── poc.py
+│   │   └── ordenos.py
 │   ├── models/                        # Modelos de datos SQLAlchemy
 │   │   ├── base.py
 │   │   ├── usuario.py
@@ -189,13 +198,15 @@ SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL 
 │   │   ├── animal.py
 │   │   ├── estado_animal.py
 │   │   ├── ordeno.py
+│   │   ├── salida_animal.py
+│   │   ├── produccion_diaria.py
 │   │   └── auditoria.py
 │   ├── db/                            # Acceso a datos
 │   │   ├── database.py                # Engine SQLite, PRAGMA y fábrica de sesiones
 │   │   ├── session.py                 # Engine global y get_session
 │   │   ├── inicializacion.py          # Migración, tablas y triggers al arrancar
-│   │   ├── migraciones.py             # Migración del esquema de `animal`
-│   │   ├── triggers.py                # Auditoría e historial inmutables
+│   │   ├── migraciones.py             # Migración del esquema de `animal` y `ordeno`
+│   │   ├── triggers.py                # Auditoría, historial, ordeños y salidas protegidos
 │   │   └── respaldo.py                # Respaldo y restauración
 │   ├── core/                          # Núcleo transversal (no depende de otras capas)
 │   │   ├── excepciones.py             # ErrorApi, ErrorIntegridad, BaseDeDatosOcupada
@@ -211,19 +222,21 @@ SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL 
 │       └── respaldo.py                # Respaldo y restauración desde consola
 ├── frontend/                          # Vite, HTML, Tailwind CSS y JavaScript
 │   ├── src/views.js                   # Pantallas y formularios del Sprint 1, navegación y componentes
-│   ├── src/views-ordenos.js           # Ordeños: listado con totales, registro y corrección (Sprint 2)
+│   ├── src/views-ordenos.js           # Ordeños: registro, corrección y listado (Sprint 2)
 │   ├── src/views-ficha.js             # Ficha, historial, auditoría y salida del animal (Sprint 2)
 │   ├── src/main.js                    # Rutas hash, formularios y diálogos
 │   ├── src/domain.js                  # Validaciones del cliente, litros y formatos
-│   ├── src/adaptador.js               # Traduce respuestas del backend del Sprint 2 a la forma de las vistas
+│   ├── src/adaptador.js               # Traduce respuestas de la API del Sprint 2 a la forma de las vistas
 │   ├── src/demo.js                    # API simulada en memoria (solo `npm run demo`)
 │   ├── src/styles.css                 # Diseño adaptable
 │   ├── src/api.js                     # Cliente de /api/v1
 │   ├── src/assets/                    # Paisaje e iconos locales
-│   └── tests/                         # Pruebas unitarias y de navegador
+│   └── tests/                         # Unitarias, navegador (demo) e integración con la API real
 ├── docs/
 │   ├── contrato-api-sprint1.md
 │   ├── contrato-api-sprint2.md        # Rutas del Sprint 2 y pendientes
+│   ├── sprint-review-1.md
+│   ├── sprint-review-2.md             # Revisión y sustentación del Sprint 2
 │   ├── backend-acceso.md
 │   ├── assets/planteamiento-y-diseno/ # Diagramas y mockups
 │   ├── POC.md
@@ -232,19 +245,27 @@ SQLite utiliza claves foráneas, WAL y espera acotada ante bloqueos. PostgreSQL 
 │   ├── product-backlog.md
 │   └── product-backlog.docx
 ├── scripts/
-│   └── demo_sprint1.py                # Demostración reproducible del Sprint 1
+│   ├── demo_sprint1.py                # Demo del Sprint 1 (no funciona desde la refactorización #44)
+│   └── demo_sprint2.py                # Demo reproducible del Sprint 2: --verify y --serve
 ├── tests/
 │   ├── __init__.py
 │   ├── conftest.py                    # BD temporal, un usuario por rol, reloj y cliente HTTPS
 │   ├── memoria.py                     # Unidad de trabajo en memoria (servicios sin BD)
-│   ├── test_poc.py
 │   ├── test_auth.py
 │   ├── test_seguridad.py
 │   ├── test_usuarios.py
 │   ├── test_animales.py
 │   ├── test_integridad.py
 │   ├── test_migraciones.py
-│   └── test_servicios_sin_bd.py
+│   ├── test_servicios_sin_bd.py
+│   ├── test_ordenos_salidas_api.py           # Rutas de ordeños y salida
+│   ├── test_ordenos_salidas_servicios.py     # Reglas de ordeños, correcciones y salidas
+│   ├── test_ordenos_pb08_validaciones.py     # Cantidades y duplicados, incluso concurrentes
+│   ├── test_integridad_ordenos_salidas.py    # Restricciones y triggers nuevos
+│   ├── test_salidas_validaciones.py          # Rechazos y rollback de la salida
+│   ├── test_consulta_ficha_historial.py      # Ficha, historial y auditoría por rol
+│   ├── test_calculos.py                      # Centilitros, redondeo y disponible
+│   └── test_produccion.py                    # Total diario y ordeños anulados
 ├── DESIGN.md                          # Sistema visual
 ├── PRODUCT.md
 ├── .gitignore
@@ -276,7 +297,7 @@ Windows PowerShell, sin necesidad de activar scripts:
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:POC_DATABASE_URL = 'sqlite:///login-pruebas.db'
 $env:POC_ORIGENES_PERMITIDOS = 'http://localhost:5187,http://127.0.0.1:5187,http://localhost:5173,http://127.0.0.1:5173'
-.\.venv\Scripts\python.exe -m app.crear_admin --email admin@finca.co --nombre 'Admin de prueba'
+.\.venv\Scripts\python.exe -m app.cli.crear_admin --email admin@finca.co --nombre 'Admin de prueba'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -286,7 +307,7 @@ Linux o macOS:
 .venv/bin/python -m pip install -r requirements.txt
 export POC_DATABASE_URL=sqlite:///login-pruebas.db
 export POC_ORIGENES_PERMITIDOS=http://localhost:5187,http://127.0.0.1:5187,http://localhost:5173,http://127.0.0.1:5173
-.venv/bin/python -m app.crear_admin --email admin@finca.co --nombre 'Admin de prueba'
+.venv/bin/python -m app.cli.crear_admin --email admin@finca.co --nombre 'Admin de prueba'
 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -304,7 +325,9 @@ En Linux/macOS usar `npm` en lugar de `npm.cmd`. Abrir [el frontend](http://loca
 
 Si el login devuelve `403` con «Origen de la solicitud no permitido», comprobar que la dirección del navegador (protocolo, host y puerto) esté en `POC_ORIGENES_PERMITIDOS`. La configuración local anterior admite `localhost` y `127.0.0.1` en los puertos 5173 y 5187. Después de cambiarla, reiniciar Uvicorn desde esa misma terminal y recargar el frontend. No desactivar la validación CSRF. Un `401` de `/auth/session` antes de iniciar sesión es normal. En despliegues, configurar únicamente los orígenes reales autorizados.
 
-Después del acceso se abre Animales con búsqueda y filtro de estado. Usuarios permite crear, editar y desactivar cuentas; la desactivación solicita un motivo para la auditoría.
+Después del acceso se abre Animales con búsqueda por arete y filtro de estado. Cada arete abre la ficha del animal (totales, historial y, para el administrador, auditoría y «Corregir o anular»). Ordeños permite registrar ordeños; Usuarios permite crear, editar y desactivar cuentas.
+
+**Demo con datos sembrados:** `python scripts/demo_sprint2.py --serve` crea una base temporal con los tres roles (`admin@demo.local`, `operario@demo.local`, `propietario@demo.local`, contraseña `Demo12345`), siete animales, ordeños de seis días, una corrección, una anulación y una salida, y sirve la API en el puerto 8000. Luego, en `frontend/`, ejecutar `npm run dev` y abrir `http://127.0.0.1:5173/ui/`. `--verify` hace las mismas comprobaciones por HTTP sin abrir el navegador.
 
 También están disponibles [Swagger UI](http://127.0.0.1:8000/docs) y [OpenAPI JSON](http://127.0.0.1:8000/openapi.json).
 
@@ -321,69 +344,65 @@ $env:POC_DATABASE_URL = "sqlite:///poc-local.db"
 POC_DATABASE_URL=sqlite:///poc-local.db .venv/bin/python -m uvicorn app.main:app --reload
 ```
 
-Los comandos de inicio anteriores utilizan `login-pruebas.db`, conservando las cuentas entre arranques. Cada integrante tiene su propia base local. Para ensayar un esquema nuevo, elegir un archivo nuevo y conservar el anterior; aún no hay migraciones automáticas. Git ignora las bases locales, los entornos virtuales y cualquier carpeta `.impeccable/`.
+Los comandos de inicio anteriores utilizan `login-pruebas.db`, conservando las cuentas entre arranques. Cada integrante tiene su propia base local. Al arrancar, `app/db/migraciones.py` reconstruye `animal` y `ordeno` si les faltan las restricciones nuevas, y se crean las tablas que no existan. Antes de probar con una base valiosa, hacer un respaldo con `python -m app.cli.respaldo`. Git ignora las bases locales, los entornos virtuales y cualquier carpeta `.impeccable/`.
 
 La configuración es específica de SQLite; cambiar la URL no implementa por sí solo compatibilidad con PostgreSQL.
 
 ## API disponible
 
-| Método | Ruta                          | Uso                                                         |
-| ------ | ----------------------------- | ----------------------------------------------------------- |
-| GET    | /api/v1/auth/csrf             | Obtener token CSRF para escrituras.                         |
-| GET    | /api/v1/auth/session          | Consultar el usuario de la sesión vigente.                  |
-| POST   | /api/v1/auth/login            | Iniciar sesión mediante cookie.                             |
-| POST   | /api/v1/auth/logout           | Revocar sesión y borrar cookie.                             |
-| GET    | /api/v1/usuarios              | Lista paginada y búsqueda (Administrador).                  |
-| GET    | /api/v1/usuarios/{id}         | Consultar una cuenta (Administrador).                       |
-| POST   | /api/v1/usuarios              | Crear una cuenta (Administrador).                           |
-| PATCH  | /api/v1/usuarios/{id}         | Editar datos, rol o estado activo (Administrador).          |
-| GET    | /api/v1/animales              | Lista paginada con búsqueda y estado efectivo.              |
-| POST   | /api/v1/animales              | Registro completo (Administrador).                          |
-| GET    | /api/v1/animales/{id}         | Consultar animal.                                           |
-| GET    | /api/v1/animales/{id}/estados | Historial paginado.                                         |
-| POST   | /api/v1/animales/{id}/estados | Cambiar estado con fecha, motivo y versión (Administrador). |
-| GET    | /api/v1/auditoria             | Consultar auditoría (Administrador).                        |
-| POST   | /animales                     | Crear un animal con arete y nombre opcional.                |
-| POST   | /ordenos                      | Registrar un ordeño y su auditoría.                         |
-| GET    | /docs                         | Documentación interactiva.                                  |
-| GET    | /openapi.json                 | Esquema OpenAPI.                                            |
+| Método | Ruta                                  | Uso                                                                   |
+| ------ | ------------------------------------- | --------------------------------------------------------------------- |
+| GET    | /api/v1/auth/csrf                     | Obtener token CSRF para escrituras.                                   |
+| GET    | /api/v1/auth/session                  | Consultar el usuario de la sesión vigente.                            |
+| POST   | /api/v1/auth/login                    | Iniciar sesión mediante cookie.                                       |
+| POST   | /api/v1/auth/logout                   | Revocar sesión y borrar cookie.                                       |
+| GET    | /api/v1/usuarios                      | Lista paginada y búsqueda (Administrador).                            |
+| GET    | /api/v1/usuarios/{id}                 | Consultar una cuenta (Administrador).                                 |
+| POST   | /api/v1/usuarios                      | Crear una cuenta (Administrador).                                     |
+| PATCH  | /api/v1/usuarios/{id}                 | Editar datos, rol o estado activo (Administrador).                    |
+| GET    | /api/v1/animales                      | Lista paginada; búsqueda por arete o id (`q`).                        |
+| POST   | /api/v1/animales                      | Registro completo (Administrador).                                    |
+| GET    | /api/v1/animales/{id}                 | Consultar animal.                                                     |
+| GET    | /api/v1/animales/{id}/estados         | Historial de estados paginado.                                        |
+| POST   | /api/v1/animales/{id}/estados         | Cambiar estado con fecha, motivo y versión (Administrador).           |
+| POST   | /api/v1/animales/{id}/salida          | Salida del hato con tipo, fecha, motivo y versión (Administrador).    |
+| GET    | /api/v1/animales/{id}/ficha           | Datos, salida y totales vigentes del animal.                          |
+| GET    | /api/v1/animales/{id}/historial       | Estados, salida, ordeños, correcciones y anulaciones; filtro `tipo`.  |
+| GET    | /api/v1/animales/{id}/auditoria       | Auditoría completa del animal (Administrador).                        |
+| POST   | /api/v1/ordenos                       | Registrar un ordeño (Administrador y Operario).                       |
+| GET    | /api/v1/ordenos/{id}                  | Consultar un ordeño.                                                  |
+| PATCH  | /api/v1/ordenos/{id}                  | Corregir cantidades con motivo y versión (Administrador).             |
+| POST   | /api/v1/ordenos/{id}/anular           | Anular con motivo y versión (Administrador).                          |
+| POST   | /api/v1/ordenos/{id}/reactivar        | Reactivar con motivo y versión (Administrador).                       |
+| GET    | /api/v1/produccion/diaria             | Producción, descarte y disponible de un animal en un día.             |
+| GET    | /api/v1/auditoria                     | Consultar auditoría (Administrador).                                  |
+| GET    | /docs                                 | Documentación interactiva.                                            |
+| GET    | /openapi.json                         | Esquema OpenAPI.                                                      |
 
-Las escrituras versionadas requieren `X-CSRF-Token`; el frontend lo obtiene antes de cada envío. El [contrato](docs/contrato-api-sprint1.md) detalla entradas, respuestas y errores.
+Las escrituras requieren `X-CSRF-Token`; el frontend lo obtiene antes de cada envío. Los contratos del [Sprint 1](docs/contrato-api-sprint1.md) y del [Sprint 2](docs/contrato-api-sprint2.md) detallan entradas, respuestas y errores. Las rutas sin versionar del PoC (`POST /animales`, `POST /ordenos` con `X-Usuario`) se retiraron en el PR #60; su historia está en [docs/POC.md](docs/POC.md).
 
-Para probar las rutas antiguas del PoC en Swagger UI, ejecutar primero `POST /animales`:
-
-```json
-{ "arete": "V-001", "nombre": "Luna" }
-```
-
-Copiar el `id` devuelto y usarlo en `POST /ordenos`, con la cabecera `X-Usuario: operario01`:
-
-```json
-{
-  "animal_id": 1,
-  "fecha": "2026-10-06",
-  "turno": "mañana",
-  "litros_producidos": "12.50",
-  "litros_descartados": "0.50",
-  "observaciones": "Registro de demostración"
-}
-```
-
-La respuesta válida es `201`, con producción, descarte y disponibilidad. Repetir la combinación de animal, fecha y turno devuelve `409`.
-
-**X-Usuario es un sustituto de sesión para el PoC, controlado por el cliente.** No demuestra autenticación ni autorización y debe reemplazarse por identidad autenticada en el MVP.
-
-| Código | Significado                                                                 |
-| ------ | --------------------------------------------------------------------------- |
-| 201    | Registro creado.                                                            |
-| 404    | Animal inexistente al registrar un ordeño.                                  |
-| 409    | Arete o clave de ordeño duplicados.                                         |
-| 422    | Entrada inválida, cantidad fuera de rango o cabecera requerida ausente.     |
-| 503    | Bloqueo de SQLite que persiste tras la espera acotada al registrar ordeños. |
+| Código | Significado                                                                                  |
+| ------ | -------------------------------------------------------------------------------------------- |
+| 401    | Sin sesión o sesión vencida.                                                                 |
+| 403    | Rol sin permiso, cuenta inactiva u origen no permitido.                                      |
+| 404    | Recurso inexistente.                                                                         |
+| 409    | Duplicado (arete, ordeño por animal/fecha/turno), versión obsoleta o estado incompatible.     |
+| 422    | Entrada inválida: cantidades, decimales, fechas, motivo o campos no permitidos.              |
+| 503    | Bloqueo de SQLite que persiste tras la espera acotada.                                       |
 
 ## Pruebas
 
-El frontend pasa 10 pruebas unitarias y 13 pruebas Playwright con la demo o respuestas interceptadas: registro de ordeños con validaciones, duplicados y pendientes del turno, totales sin anulados, corrección, anulación y reactivación con motivo, salida definitiva, historial filtrable, auditoría solo para el administrador, permisos por rol y ausencia de desbordamiento en 320 px. Además, `tests/browser/integracion.spec.js` recorre esos flujos **contra el backend real** (rama `feature/s2-ht-02-ordenos` fusionada con `main`); se omite si no se define `INTEGRACION_URL` (ver [contrato del Sprint 2](docs/contrato-api-sprint2.md#prueba-de-integración)). Con ambas ramas fusionadas también pasan las 261 pruebas del backend.
+Resultados sobre `main` del 2 de diciembre de 2026, en una instalación limpia:
+
+| Suite | Resultado |
+|---|---|
+| Backend (`pytest`) | 335 aprobadas |
+| Frontend unitarias (`npm test`) | 10 aprobadas |
+| Frontend en navegador con demo y respuestas simuladas (`npm run test:e2e`) | 13 aprobadas |
+| Frontend contra la API real (`tests/browser/integracion.spec.js`) | Aprobada |
+| Demo por HTTP (`python scripts/demo_sprint2.py --verify`) | 17 de 17 comprobaciones |
+
+La prueba de integración del frontend se omite si no se define `INTEGRACION_URL`; el procedimiento está en el [contrato del Sprint 2](docs/contrato-api-sprint2.md#prueba-de-integración).
 
 Desde `frontend/`:
 
@@ -393,7 +412,7 @@ npm.cmd run test:e2e
 npm.cmd run build
 ```
 
-Playwright usa Chrome o Edge instalados en Windows y levanta servidores en 5173/5174. En Linux usa `/usr/bin/google-chrome` si existe; también se puede indicar otro navegador con la variable `CHROME_PATH`, o instalar Chromium con `npx playwright install chromium`. La suite del navegador usa demo y respuestas interceptadas; la comprobación integrada con el backend real se realizó por separado.
+Playwright usa Chrome o Edge instalados en Windows y levanta servidores en 5173/5174. En Linux usa `/usr/bin/google-chrome` si existe; también se puede indicar otro navegador con la variable `CHROME_PATH`, o instalar Chromium con `npx playwright install chromium`. La suite del navegador usa demo y respuestas interceptadas; la integración con el backend real tiene su propia prueba.
 
 Desde la raíz del repositorio, en Windows:
 
@@ -409,15 +428,16 @@ En Linux o macOS:
 
 La suite utiliza archivos SQLite temporales y cubre:
 
-- Registro válido, cero litros y conversión a centilitros.
-- Dos solicitudes concurrentes con la misma clave, repetidas 50 veces.
-- Ocho hilos compitiendo por una única clave.
-- Reversión completa ante un fallo antes del commit.
-- Cantidades inválidas y animal inexistente.
-- Aretes vacíos, normalización y unicidad.
-- Cantidades extremas y persistencia exacta del límite entero de SQLite.
+- Sesión, contraseñas, CSRF, límite de intentos y permisos por rol.
+- Usuarios: alta, edición, correo único, desactivación con motivo y último administrador.
+- Animales: alta, normalización, unicidad del arete (también concurrente), estados con versión e historial.
+- Ordeños: cantidades válidas e inválidas, cero litros, dos decimales, descarte ≤ producción, estado productivo y unicidad por animal, fecha y turno con ocho hilos y con solicitudes HTTP simultáneas.
+- Correcciones, anulaciones y reactivaciones con motivo, versión, auditoría y recálculo en una sola transacción.
+- Salidas: tipo, fecha, motivo, rechazos por ordeños vigentes posteriores y rollback.
+- Cálculos en centilitros, redondeo, total diario y exclusión de anulados.
+- Ficha, historial y auditoría por rol; integridad, triggers y migraciones.
 
-La revisión integrada mediante el PR #1 obtuvo **23 pruebas aprobadas**. Verifican el escenario acotado del PoC; no acreditan todavía rendimiento, seguridad, usabilidad ni el MVP completo. El procedimiento y los resultados originales se conservan en [docs/POC.md](docs/POC.md).
+Las 23 pruebas originales del PoC (PR #1) se describen en [docs/POC.md](docs/POC.md); sus casos de concurrencia y validación siguen cubiertos por la suite actual.
 
 ## Plan de trabajo
 
@@ -425,9 +445,9 @@ El backlog agrupa 22 elementos en seis épicas: acceso y usuarios, gestión del 
 
 | Sprint propuesto | Objetivo                                                     |
 | ---------------- | ------------------------------------------------------------ |
-| 1                | Acceso, usuarios, animales y base de seguridad e integridad. |
-| 2                | Ordeños, estados/salidas, correcciones e historial. Tareas y responsables en el [tablero](https://github.com/users/Franky0010/projects/2) (#45–#57). |
-| 3                | Consultas, comparaciones, indicadores, reportes y alertas.   |
+| 1                | Acceso, usuarios, animales y base de seguridad e integridad. Revisado el 5 de noviembre ([review](docs/sprint-review-1.md)). |
+| 2                | Ordeños, estados/salidas, correcciones e historial. Integrado el 2 de diciembre ([review](docs/sprint-review-2.md); tareas #45–#57 en el [tablero](https://github.com/users/Franky0010/projects/2)). |
+| 3                | Consultas, comparaciones, indicadores, reportes y alertas; listado general de ordeños con totales. |
 | 4                | Integración, rendimiento, validación y despliegue.           |
 
 Se proponen ciclos de dos semanas, sujetos al calendario académico y la capacidad real del equipo. Los puntos de historia son estimaciones iniciales, no horas ni compromisos confirmados. Seguridad y pruebas se trabajan desde el inicio.
@@ -458,6 +478,7 @@ Un elemento está terminado cuando cumple sus criterios de aceptación, tiene pr
 
 - Juan Manuel Alvarez
 - Franky Marin
+- Juan Diego Loaiza
 - Juan Diego Niño
 
 Universidad Tecnológica de Pereira · Pereira, Risaralda · 2026.
